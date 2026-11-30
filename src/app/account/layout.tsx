@@ -1,0 +1,83 @@
+import { requireAuth } from "@/lib/permissions";
+import { logoutAction } from "@/app/(auth)/actions";
+import Link from "next/link";
+import {
+  Package,
+  MapPin,
+  Heart,
+  Shield,
+  LogOut,
+  LayoutDashboard,
+} from "lucide-react";
+import { Navbar } from "@/components/storefront/Navbar";
+import { Footer } from "@/components/storefront/Footer";
+
+export const instant = false;
+
+const customerNav = [
+  { label: "Overview", href: "/account", icon: LayoutDashboard },
+  { label: "Orders & Tracking", href: "/account/orders", icon: Package },
+  { label: "Saved Addresses", href: "/account/addresses", icon: MapPin },
+  { label: "Wishlist", href: "/account/wishlist", icon: Heart },
+  { label: "Security", href: "/account/security", icon: Shield },
+];
+
+export default async function CustomerAccountLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await requireAuth("/account");
+
+  return (
+    <div className="flex min-h-screen flex-col bg-cream">
+      <Navbar />
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        {/* Customer Header Banner */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light-border pb-6 mb-8">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-forest">
+                Customer Portal
+              </span>
+            </div>
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-charcoal font-heading">
+              Welcome back, {user.name?.split(" ")[0] || "Customer"}
+            </h1>
+            <p className="mt-0.5 text-xs text-muted-grey">{user.email}</p>
+          </div>
+
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-full border border-light-border bg-white px-4 py-2 text-xs font-semibold text-charcoal hover:bg-red-50 hover:text-red-700 transition-colors shadow-2xs"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
+          </form>
+        </div>
+
+        {/* Horizontal Navigation Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8">
+          {customerNav.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center gap-2 rounded-full border border-light-border bg-white px-4 py-2 text-xs font-semibold text-charcoal hover:border-forest/40 hover:text-forest transition-colors shrink-0 shadow-2xs"
+              >
+                <Icon className="h-3.5 w-3.5 text-forest" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div>{children}</div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

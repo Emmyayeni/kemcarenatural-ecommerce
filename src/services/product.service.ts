@@ -1,0 +1,266 @@
+"use server";
+
+import { db } from "@/db";
+import { products, productImages, categories, inventory } from "@/db/schema";
+import { eq, desc, and, ilike, or } from "drizzle-orm";
+import { requireAdmin } from "@/lib/permissions";
+import { revalidatePath } from "next/cache";
+
+function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export async function getAllProductsAdmin(opts?: {
+  search?: string;
+  status?: string;
+  limit?: number;
+  offset?: number;
+}) {
+  await requireAdmin();
+
+  const conditions = [];
+
+  if (opts?.status === "PUBLISHED") {
+    conditions.push(eq(products.isPublished, true));
+  } else if (opts?.status === "DRAFT") {
+    conditions.push(eq(products.isPublished, false));
+  }
+
+  if (opts?.search) {
+    const q = `%${opts.search}%`;
+    conditions.push(
+      or(ilike(products.name, q), ilike(products.sku, q))!
+    );
+  }
+
+  return db.query.products.findMany({
+    where: conditions.length > 0 ? and(...conditions) : undefined,
+    with: {
+      images: {
+        orderBy: (img, { asc }) => [asc(img.displayOrder)],
+        limit: 1,
+      },
+      inventory: true,
+      productCategories: {
+        with: { category: true },
+      },
+    },
+    orderBy: [desc(products.createdAt)],
+    limit: opts?.limit ?? 100,
+    offset: opts?.offset ?? 0,
+  });
+}
+
+export interface CreateProductInput {
+  name: string;
+  sku: string;
+  categoryId?: string;
+  shortDescription?: string;
+  description?: string;
+  ingredients?: string;
+  directions?: string;
+  benefits?: string;
+  basePrice: number; // Kobo
+  salePrice?: number; // Kobo
+  costPrice?: number; // Kobo
+  isPublished: boolean;
+  isFeatured: boolean;
+  imageUrl?: string;
+  initialStock: number;
+  lowStockThreshold: number;
+  metaTitle?: string;
+  metaDescription?: string;
+}
+
+export async function createProduct(input: CreateProductInput): Promise<{
+  success: boolean;
+  productId?: string;
+  error?: string;
+}> {
+  await requireAdmin();
+
+  try {
+    const slug = slugify(input.name);
+
+    const result = await db.transaction(async (tx) => {
+      const [product] = await tx
+        .insert(products)
+        .values({
+          name: input.name,
+          slug,
+          sku: input.sku,
+          shortDescription: input.shortDescription ?? null,
+          description: input.description ?? null,
+          ingredients: input.ingredients ?? null,
+          directions: input.directions ?? null,
+          benefits: input.benefits ?? null,
+          basePrice: input.basePrice,
+          salePrice: input.salePrice ?? null,
+          costPrice: input.costPrice ?? null,
+          isPublished: input.isPublished,
+          isFeatured: input.isFeatured,
+          metaTitle: input.metaTitle ?? null,
+          metaDescription: input.metaDescription ?? null,
+        })
+        .returning({ id: products.id });
+
+      if (input.imageUrl) {
+        await tx.insert(productImages).values({
+          productId: product.id,
+          url: input.imageUrl,
+          altText: input.name,
+          displayOrder: 0,
+          isPrimary: true,
+        });
+      }
+
+      await tx.insert(inventory).values({
+        productId: product.id,
+        physicalStock: input.initialStock,
+        availableQuantity: input.initialStock,
+        reservedQuantity: 0,
+        soldQuantity: 0,
+        returnedQuantity: 0,
+        lowStockThreshold: input.lowStockThreshold,
+      });
+
+      return product;
+    });
+
+    revalidatePath("/admin/products");
+    revalidatePath("/shop");
+
+    return { success: true, productId: result.id };
+  } catch (err) {
+    console.error("createProduct error:", err);
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    if (msg.includes("unique")) {
+      return { success: false, error: "A product with that name or SKU already exists." };
+    }
+    return { success: false, error: "Failed to create product. Please try again." };
+  }
+}
+
+export async function updateProduct(
+  productId: string,
+  input: Partial<CreateProductInput>
+): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
+  try {
+    await db
+      .update(products)
+      .set({
+        ...(input.name && {
+          name: input.name,
+          slug: slugify(input.name),
+        }),
+        ...(input.sku && { sku: input.sku }),
+        ...(input.shortDescription !== undefined && {
+          shortDescription: input.shortDescription,
+        }),
+        ...(input.description !== undefined && {
+          description: input.description,
+        }),
+        ...(input.ingredients !== undefined && {
+          ingredients: input.ingredients,
+        }),
+        ...(input.directions !== undefined && {
+          directions: input.directions,
+        }),
+        ...(input.benefits !== undefined && { benefits: input.benefits }),
+        ...(input.basePrice !== undefined && { basePrice: input.basePrice }),
+        ...(input.salePrice !== undefined && {
+          salePrice: input.salePrice,
+        }),
+        ...(input.costPrice !== undefined && {
+          costPrice: input.costPrice,
+        }),
+        ...(input.isPublished !== undefined && {
+          isPublished: input.isPublished,
+        }),
+        ...(input.isFeatured !== undefined && {
+          isFeatured: input.isFeatured,
+        }),
+        ...(input.metaTitle !== undefined && { metaTitle: input.metaTitle }),
+        ...(input.metaDescription !== undefined && {
+          metaDescription: input.metaDescription,
+        }),
+        updatedAt: new Date(),
+      })
+      .where(eq(products.id, productId));
+
+    revalidatePath("/admin/products");
+    revalidatePath("/shop");
+
+    return { success: true };
+  } catch (err) {
+    console.error("updateProduct error:", err);
+    return { success: false, error: "Failed to update product." };
+  }
+}
+
+export async function toggleProductPublished(
+  productId: string,
+  isPublished: boolean
+): Promise<{ success: boolean }> {
+  await requireAdmin();
+  await db
+    .update(products)
+    .set({ isPublished, updatedAt: new Date() })
+    .where(eq(products.id, productId));
+
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  return { success: true };
+}
+
+export async function archiveProduct(
+  productId: string
+): Promise<{ success: boolean }> {
+  await requireAdmin();
+  await db
+    .update(products)
+    .set({ isPublished: false, updatedAt: new Date() })
+    .where(eq(products.id, productId));
+
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  return { success: true };
+}
+
+export async function getAllCategories() {
+  return db.select().from(categories).orderBy(categories.sortOrder);
+}
+
+export async function createCategory(input: {
+  name: string;
+  description?: string;
+  image?: string;
+}): Promise<{ success: boolean; categoryId?: string; error?: string }> {
+  await requireAdmin();
+
+  try {
+    const [cat] = await db
+      .insert(categories)
+      .values({
+        name: input.name,
+        slug: slugify(input.name),
+        description: input.description ?? null,
+        image: input.image ?? null,
+        isPublished: true,
+      })
+      .returning({ id: categories.id });
+
+    revalidatePath("/admin/categories");
+    return { success: true, categoryId: cat.id };
+  } catch (err) {
+    console.error("createCategory error:", err);
+    return { success: false, error: "Failed to create category." };
+  }
+}
