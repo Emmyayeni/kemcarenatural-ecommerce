@@ -14,13 +14,18 @@ export function NatureUnfoldsExperience() {
   const [storyOpen, setStoryOpen] = useState(false);
 
   const desktopStageRef = useRef<HTMLDivElement>(null);
+  const bgCurveRef = useRef<HTMLDivElement>(null);
+  const botanicalRevealRef = useRef<HTMLDivElement>(null);
   const heroLeftRef = useRef<HTMLDivElement>(null);
-  const heroCurveRef = useRef<HTMLDivElement>(null);
-  const jarStageRef = useRef<HTMLDivElement>(null);
-  const jarCardRef = useRef<HTMLDivElement>(null);
-  const leafTopRef = useRef<HTMLDivElement>(null);
-  const leafBottomRef = useRef<HTMLDivElement>(null);
-  const botanicalBgRef = useRef<HTMLDivElement>(null);
+  const jarGroupRef = useRef<HTMLDivElement>(null);
+  const jarImageRef = useRef<HTMLDivElement>(null);
+  const jarShadowRef = useRef<HTMLDivElement>(null);
+  const mossRockRef = useRef<HTMLDivElement>(null);
+  const leaf1Ref = useRef<HTMLDivElement>(null);
+  const leaf2Ref = useRef<HTMLDivElement>(null);
+  const leaf3Ref = useRef<HTMLDivElement>(null);
+  const leaf4Ref = useRef<HTMLDivElement>(null);
+  const leaf5Ref = useRef<HTMLDivElement>(null);
   const sceneCRef = useRef<HTMLDivElement>(null);
   const sceneCSlotRef = useRef<HTMLDivElement>(null);
   const mobileRootRef = useRef<HTMLDivElement>(null);
@@ -28,20 +33,20 @@ export function NatureUnfoldsExperience() {
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    // Desktop (>= 1024px): Signature Jar-Drop ScrollTrigger Transition
+    // Desktop (>= 1024px): Exact reference hero + jar-drop ScrollTrigger sequence
     mm.add(
       "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
       () => {
         const stage = desktopStageRef.current;
-        const jar = jarStageRef.current;
-        const jarCard = jarCardRef.current;
+        const jarGroup = jarGroupRef.current;
+        const jarImg = jarImageRef.current;
         const sceneCSlot = sceneCSlotRef.current;
-        if (!stage || !jar || !jarCard || !sceneCSlot) return;
+        if (!stage || !jarGroup || !jarImg || !sceneCSlot) return;
 
-        // Initial above-the-fold entrance
+        // Initial entrance
         gsap.fromTo(
           ".hero-enter",
-          { y: 22, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
@@ -52,32 +57,91 @@ export function NatureUnfoldsExperience() {
         );
 
         gsap.fromTo(
-          jar,
-          { y: 24, opacity: 0, scale: 0.95 },
+          jarGroup,
+          { y: 20, opacity: 0, scale: 0.96 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 1.0,
-            delay: 0.12,
+            duration: 0.95,
+            delay: 0.1,
             ease: "power3.out",
           }
         );
 
-        // Gentle ambient float on the suspended jar before scrolling
-        const floatTween = gsap.to(jarCard, {
-          y: -8,
-          duration: 3.2,
+        // Gentle floating motion + very subtle rotation on the suspended jar
+        const jarFloat = gsap.to(jarImg, {
+          y: -10,
+          rotation: 1.4,
+          duration: 3.4,
           repeat: -1,
           yoyo: true,
           ease: "sine.inOut",
         });
 
+        const shadowFloat = gsap.to(jarShadowRef.current, {
+          scaleX: 0.9,
+          opacity: 0.45,
+          duration: 3.4,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+
+        // Independent floating leaf movements
+        const leafTweens = [
+          gsap.to(leaf1Ref.current, {
+            y: -12,
+            x: 6,
+            rotation: "+=6",
+            duration: 4.1,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+          gsap.to(leaf2Ref.current, {
+            y: 10,
+            x: -8,
+            rotation: "-=8",
+            duration: 3.7,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+          gsap.to(leaf3Ref.current, {
+            y: -9,
+            x: -5,
+            rotation: "+=5",
+            duration: 4.6,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+          gsap.to(leaf4Ref.current, {
+            y: 11,
+            x: 7,
+            rotation: "-=6",
+            duration: 3.9,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+          gsap.to(leaf5Ref.current, {
+            y: -8,
+            x: 5,
+            rotation: "+=4",
+            duration: 4.4,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+          }),
+        ];
+
         const getSlotDelta = () => {
           const slotRect = sceneCSlot.getBoundingClientRect();
-          const jarRect = jar.getBoundingClientRect();
-          const currentX = gsap.getProperty(jar, "x") as number;
-          const currentY = gsap.getProperty(jar, "y") as number;
+          const jarRect = jarGroup.getBoundingClientRect();
+          const currentX = gsap.getProperty(jarGroup, "x") as number;
+          const currentY = gsap.getProperty(jarGroup, "y") as number;
           const baseCenterX = jarRect.left - currentX + jarRect.width / 2;
           const baseCenterY = jarRect.top - currentY + jarRect.height / 2;
           return {
@@ -94,19 +158,25 @@ export function NatureUnfoldsExperience() {
             pin: true,
             pinSpacing: true,
             refreshPriority: 2,
-            scrub: 1.1,
+            scrub: 1.05,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onEnter: () => floatTween.pause(),
-            onLeaveBack: () => floatTween.resume(),
+            onEnter: () => {
+              jarFloat.pause();
+              shadowFloat.pause();
+            },
+            onLeaveBack: () => {
+              jarFloat.resume();
+              shadowFloat.resume();
+            },
           },
         });
 
-        // 1. Hero headline smoothly moves upward & fades away; organic green curve expands
+        // 1. Hero headline smoothly moves upward & fades away; subtle background parallax
         tl.to(
           heroLeftRef.current,
           {
-            y: -70,
+            y: -75,
             opacity: 0,
             duration: 0.3,
             ease: "power2.inOut",
@@ -114,45 +184,66 @@ export function NatureUnfoldsExperience() {
           0
         )
           .to(
-            heroCurveRef.current,
+            bgCurveRef.current,
             {
-              scale: 1.15,
-              opacity: 0.3,
-              duration: 0.35,
+              yPercent: -6,
+              scale: 1.06,
+              duration: 0.5,
               ease: "none",
             },
             0
           )
+          .to(
+            mossRockRef.current,
+            {
+              y: 90,
+              opacity: 0,
+              duration: 0.34,
+              ease: "power2.in",
+            },
+            0.05
+          )
+          .to(
+            jarShadowRef.current,
+            {
+              opacity: 0,
+              scale: 0.6,
+              duration: 0.25,
+              ease: "power2.in",
+            },
+            0.04
+          )
 
           // 2. Botanical leaves move around the jar with subtle parallax
           .to(
-            leafTopRef.current,
-            {
-              x: -90,
-              y: -40,
-              rotate: -18,
-              opacity: 0.35,
-              duration: 0.55,
-              ease: "power1.inOut",
-            },
-            0.05
+            leaf1Ref.current,
+            { x: -110, y: -55, rotate: -25, opacity: 0.25, duration: 0.55 },
+            0.04
           )
           .to(
-            leafBottomRef.current,
-            {
-              x: 70,
-              y: 35,
-              rotate: 16,
-              opacity: 0.25,
-              duration: 0.55,
-              ease: "power1.inOut",
-            },
+            leaf2Ref.current,
+            { x: 95, y: -60, rotate: 22, opacity: 0.25, duration: 0.55 },
+            0.04
+          )
+          .to(
+            leaf3Ref.current,
+            { x: -85, y: 65, rotate: -18, opacity: 0.2, duration: 0.55 },
+            0.06
+          )
+          .to(
+            leaf4Ref.current,
+            { x: 115, y: 55, rotate: 26, opacity: 0.2, duration: 0.55 },
+            0.06
+          )
+          .to(
+            leaf5Ref.current,
+            { x: -45, y: -85, opacity: 0, duration: 0.4 },
             0.05
           )
 
-          // 3. Background transitions from warm ivory into soft botanical-green environment via clip-path
+          // 3. Hero background transitions from ivory into a soft botanical-green environment
           .fromTo(
-            botanicalBgRef.current,
+            botanicalRevealRef.current,
             { clipPath: "inset(100% 0% 0% 0%)" },
             {
               clipPath: "inset(0% 0% 0% 0%)",
@@ -164,39 +255,39 @@ export function NatureUnfoldsExperience() {
 
           // 4. Jar drops gently from its floating position, rotates slightly in 3D while scaling, then settles in Scene C
           .to(
-            jar,
+            jarGroup,
             {
-              y: 44,
-              scale: 1.07,
+              y: 48,
+              scale: 1.06,
               duration: 0.26,
+              ease: "power2.inOut",
+            },
+            0.04
+          )
+          .to(
+            jarImg,
+            {
+              rotateY: -10,
+              rotateX: 5,
+              rotateZ: -3,
+              duration: 0.28,
               ease: "power2.inOut",
             },
             0.06
           )
           .to(
-            jarCard,
-            {
-              rotateY: -10,
-              rotateX: 5,
-              rotateZ: -2,
-              duration: 0.28,
-              ease: "power2.inOut",
-            },
-            0.08
-          )
-          .to(
-            jar,
+            jarGroup,
             {
               x: () => getSlotDelta().x,
               y: () => getSlotDelta().y,
-              scale: 0.9,
+              scale: 0.88,
               duration: 0.45,
               ease: "power3.inOut",
             },
             0.34
           )
           .to(
-            jarCard,
+            jarImg,
             {
               rotateY: 0,
               rotateX: 0,
@@ -246,12 +337,14 @@ export function NatureUnfoldsExperience() {
 
         return () => {
           clearTimeout(refreshTimer);
-          floatTween.kill();
+          jarFloat.kill();
+          shadowFloat.kill();
+          leafTweens.forEach((t) => t.kill());
         };
       }
     );
 
-    // Mobile & Tablet (< 1024px): Graceful, natural touch scroll
+    // Mobile & Tablet (< 1024px): Clean touch-friendly layout
     mm.add(
       "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
       () => {
@@ -270,6 +363,50 @@ export function NatureUnfoldsExperience() {
           }
         );
 
+        const mobileJar = root.querySelector(".mobile-jar-float");
+        const mobileLeafA = root.querySelector(".mobile-leaf-a");
+        const mobileLeafB = root.querySelector(".mobile-leaf-b");
+        const mobileTweens: gsap.core.Tween[] = [];
+
+        if (mobileJar) {
+          mobileTweens.push(
+            gsap.to(mobileJar, {
+              y: -8,
+              rotation: 1.2,
+              duration: 3.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            })
+          );
+        }
+        if (mobileLeafA) {
+          mobileTweens.push(
+            gsap.to(mobileLeafA, {
+              y: -9,
+              x: 5,
+              rotation: "+=5",
+              duration: 3.8,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            })
+          );
+        }
+        if (mobileLeafB) {
+          mobileTweens.push(
+            gsap.to(mobileLeafB, {
+              y: 8,
+              x: -5,
+              rotation: "-=6",
+              duration: 3.5,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            })
+          );
+        }
+
         gsap.fromTo(
           root.querySelectorAll(".mobile-research-enter"),
           { y: 20, opacity: 0 },
@@ -286,6 +423,10 @@ export function NatureUnfoldsExperience() {
             },
           }
         );
+
+        return () => {
+          mobileTweens.forEach((t) => t.kill());
+        };
       }
     );
 
@@ -295,37 +436,42 @@ export function NatureUnfoldsExperience() {
   return (
     <>
       {/* ================================================================
-          DESKTOP EXPERIENCE (>= 1024px): Reference-Inspired Apple Hero
+          DESKTOP EXPERIENCE (>= 1024px): Exact Reference Hero Composition
       ================================================================ */}
-      <section className="relative hidden lg:block w-full bg-ivory">
+      <section className="relative hidden lg:block w-full bg-[#F7F6F0]">
         <div
           ref={desktopStageRef}
-          className="relative h-[calc(100vh-72px)] min-h-[620px] max-h-[840px] w-full overflow-hidden bg-gradient-to-br from-white via-ivory to-[#F1F3EA] text-charcoal"
+          className="relative h-[calc(100vh-72px)] min-h-[620px] max-h-[840px] w-full overflow-hidden bg-[#F7F6F0] text-charcoal"
         >
-          {/* Sweeping Soft Botanical-Green Organic Curve on Right */}
-          <div
-            ref={heroCurveRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-[10%] -top-[12%] z-0 h-[125%] w-[58%] rounded-l-[420px] bg-gradient-to-br from-[#DDE6D5] via-[#C8D8BE] to-[#A6BE98]/60"
-          />
+          {/* Reference Curved Cream-to-Green Backdrop */}
+          <div ref={bgCurveRef} className="absolute inset-0 z-0 will-change-transform">
+            <Image
+              src={BRAND_IMAGES.hero.bgCurve}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover object-right"
+              priority
+            />
+          </div>
 
           {/* Scene B: Soft Botanical-Green Environment Reveal */}
           <div
-            ref={botanicalBgRef}
-            className="absolute inset-0 z-10 bg-gradient-to-br from-[#EAEFE5] via-sage to-[#DDE6D6]"
+            ref={botanicalRevealRef}
+            className="absolute inset-0 z-10 bg-gradient-to-br from-[#E7EDE2] via-sage to-[#D7E2D0]"
             style={{ clipPath: "inset(100% 0% 0% 0%)" }}
           />
 
-          {/* Scene A: 12-Column Editorial Hero */}
-          <div className="relative z-20 mx-auto grid h-full max-w-7xl grid-cols-12 items-center gap-8 px-8">
-            {/* Left 6 Cols: Headline & CTAs */}
-            <div ref={heroLeftRef} className="col-span-6 space-y-6">
-              <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-forest/20 bg-sage/75 px-4 py-1.5 text-xs font-medium text-forest">
+          {/* Scene A: Exact 12-Column Composition */}
+          <div className="relative z-20 mx-auto grid h-full max-w-7xl grid-cols-12 items-center gap-6 px-8">
+            {/* Left 6 Cols: Exact Reference Typography & CTAs */}
+            <div ref={heroLeftRef} className="col-span-6 space-y-6 pb-6">
+              <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-forest/25 bg-sage/60 px-4 py-1.5 text-xs font-medium text-forest">
                 <Leaf className="h-3.5 w-3.5 text-forest" />
                 <span>Nature&apos;s Goodness. Your Wellness.</span>
               </div>
 
-              <h1 className="hero-enter text-5xl xl:text-[64px] font-bold tracking-tight leading-[1.06] text-charcoal">
+              <h1 className="hero-enter text-5xl xl:text-[64px] font-bold tracking-tight leading-[1.05] text-[#111512]">
                 Discover the
                 <br />
                 Power of{" "}
@@ -335,7 +481,7 @@ export function NatureUnfoldsExperience() {
                     viewBox="0 0 220 14"
                     fill="none"
                     aria-hidden="true"
-                    className="absolute -bottom-1.5 left-0 w-full h-3 text-forest"
+                    className="absolute -bottom-2 left-0 w-full h-3 text-forest"
                   >
                     <path
                       d="M3 10.5C65 3.5 145 2.5 217 8.5"
@@ -347,9 +493,10 @@ export function NatureUnfoldsExperience() {
                 </span>
               </h1>
 
-              <p className="hero-enter max-w-md text-base xl:text-[17px] leading-relaxed text-muted-grey">
-                Premium herbal solutions for a healthier, happier and more
-                balanced life.
+              <p className="hero-enter max-w-md text-base xl:text-[17px] leading-relaxed text-charcoal/75">
+                Premium herbal solutions for a healthier,
+                <br className="hidden xl:inline" /> happier and more balanced
+                life.
               </p>
 
               <div className="hero-enter flex flex-wrap items-center gap-4 pt-2">
@@ -366,7 +513,7 @@ export function NatureUnfoldsExperience() {
                   onClick={() => setStoryOpen(true)}
                   className="group inline-flex items-center gap-3 rounded-full px-2 py-2 text-xs sm:text-sm font-medium text-charcoal transition-colors hover:text-forest"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-charcoal/20 bg-white shadow-2xs transition-transform group-hover:scale-105">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-charcoal/25 bg-white/80 shadow-2xs transition-transform group-hover:scale-105">
                     <Play className="h-3.5 w-3.5 fill-charcoal text-charcoal ml-0.5" />
                   </span>
                   <span>Watch Story</span>
@@ -374,46 +521,121 @@ export function NatureUnfoldsExperience() {
               </div>
             </div>
 
-            {/* Right 6 Cols: Suspended Herbal Jar + Botanical Parallax Leaves */}
+            {/* Right 6 Cols: Suspended Jar + Floating Leaves + Moss Rock Pedestal */}
             <div className="col-span-6 relative flex h-full items-center justify-center">
-              {/* Parallax Botanical Leaf Top-Left */}
+              {/* Floating Botanical Leaves */}
               <div
-                ref={leafTopRef}
+                ref={leaf1Ref}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-14 z-20 h-20 w-20 text-forest/35"
+                className="pointer-events-none absolute left-[6%] top-[14%] z-20 h-20 w-20 -rotate-12 will-change-transform"
               >
-                <svg viewBox="0 0 100 100" className="h-full w-full fill-current">
-                  <path d="M85 15 C50 18, 22 45, 18 82 C52 78, 80 50, 85 15 Z" />
-                </svg>
-              </div>
-
-              {/* Parallax Botanical Leaf Bottom-Right */}
-              <div
-                ref={leafBottomRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2 bottom-16 z-20 h-24 w-24 text-forest/25"
-              >
-                <svg viewBox="0 0 100 100" className="h-full w-full fill-current">
-                  <path d="M15 20 C50 15, 80 42, 85 82 C48 82, 20 55, 15 20 Z" />
-                </svg>
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-contain drop-shadow-md"
+                />
               </div>
 
               <div
-                ref={jarStageRef}
-                className="relative z-30 w-[340px] xl:w-[410px] will-change-transform"
+                ref={leaf2Ref}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-[4%] top-[22%] z-20 h-24 w-24 rotate-[48deg] will-change-transform"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  className="object-contain drop-shadow-md"
+                />
+              </div>
+
+              <div
+                ref={leaf3Ref}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[2%] bottom-[22%] z-30 h-16 w-16 rotate-[28deg] blur-[0.5px] will-change-transform"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="object-contain drop-shadow-sm"
+                />
+              </div>
+
+              <div
+                ref={leaf4Ref}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-[8%] bottom-[28%] z-30 h-16 w-16 -rotate-[35deg] will-change-transform"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="object-contain drop-shadow-md"
+                />
+              </div>
+
+              <div
+                ref={leaf5Ref}
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[8%] top-[28%] z-10 h-12 w-12 rotate-[65deg] opacity-80 blur-[1px] will-change-transform"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="48px"
+                  className="object-contain"
+                />
+              </div>
+
+              {/* Suspended Transparent Herbal Jar */}
+              <div
+                ref={jarGroupRef}
+                className="relative z-30 -mt-12 w-[340px] xl:w-[410px] will-change-transform"
                 style={{ perspective: "1200px" }}
               >
                 <div
-                  ref={jarCardRef}
-                  className="relative aspect-[4/4.3] w-full overflow-hidden rounded-3xl border border-white/50 bg-white shadow-2xl shadow-charcoal/15 will-change-transform"
+                  ref={jarImageRef}
+                  className="relative aspect-[795/912] w-full will-change-transform"
                   style={{ transformStyle: "preserve-3d" }}
                 >
                   <Image
                     src={BRAND_IMAGES.hero.featuredVessel}
-                    alt="Suspended herbal apothecary jar surrounded by botanical leaves"
+                    alt="Kemcare Natural herbal wellness glass jar with wooden lid and flowing ribbon"
                     fill
                     sizes="(max-width: 1280px) 340px, 410px"
-                    className="object-cover object-center"
+                    className="object-contain drop-shadow-[0_28px_36px_rgba(15,43,29,0.22)]"
+                    priority
+                  />
+                </div>
+
+                {/* Soft Studio Shadow onto Moss Rock */}
+                <div
+                  ref={jarShadowRef}
+                  aria-hidden="true"
+                  className="mx-auto -mt-2 h-5 w-44 rounded-full bg-charcoal/35 blur-md"
+                />
+              </div>
+
+              {/* Bottom Moss-Covered Natural Rock Platform */}
+              <div
+                ref={mossRockRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2 left-1/2 z-20 w-[440px] xl:w-[520px] -translate-x-1/2 will-change-transform"
+              >
+                <div className="relative aspect-[1128/305] w-full">
+                  <Image
+                    src={BRAND_IMAGES.hero.mossRock}
+                    alt=""
+                    fill
+                    sizes="520px"
+                    className="object-contain object-bottom"
                     priority
                   />
                 </div>
@@ -426,11 +648,11 @@ export function NatureUnfoldsExperience() {
             ref={sceneCRef}
             className="pointer-events-none absolute inset-0 z-20 mx-auto grid h-full max-w-7xl grid-cols-12 items-center gap-10 px-8 opacity-0"
           >
-            {/* Left 5 Cols: Settled Jar Slot */}
+            {/* Left 5 Cols: Target Slot for the Settled Jar */}
             <div className="col-span-5 flex items-center justify-center">
               <div
                 ref={sceneCSlotRef}
-                className="aspect-[4/4.3] w-[320px] xl:w-[370px]"
+                className="aspect-[795/912] w-[310px] xl:w-[360px]"
                 aria-hidden="true"
               />
             </div>
@@ -498,28 +720,58 @@ export function NatureUnfoldsExperience() {
           MOBILE & TABLET EXPERIENCE (< 1024px)
       ================================================================ */}
       <div ref={mobileRootRef} className="lg:hidden">
-        <section className="relative overflow-hidden bg-gradient-to-b from-white via-ivory to-[#E8EFE3] px-5 py-12 sm:px-8 sm:py-16 text-charcoal">
-          <div className="mx-auto max-w-2xl space-y-8">
-            <div className="space-y-4">
-              <div className="mobile-hero-enter inline-flex items-center gap-2 rounded-full border border-forest/20 bg-sage/80 px-3.5 py-1.5 text-xs font-medium text-forest">
+        <section className="relative overflow-hidden bg-[#F7F6F0] px-5 pt-10 pb-0 sm:px-8 sm:pt-14 md:py-16 text-charcoal">
+          <div className="absolute inset-0 z-0">
+            <Image
+              src={BRAND_IMAGES.hero.bgCurve}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover object-bottom md:object-right opacity-85"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#F7F6F0]/80 via-[#F7F6F0]/35 to-transparent md:bg-gradient-to-r md:from-[#F7F6F0]/90 md:via-[#F7F6F0]/45 md:to-transparent" />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-4xl grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-6">
+            {/* Left / Top Copy */}
+            <div className="md:col-span-6 space-y-5 text-center md:text-left">
+              <div className="mobile-hero-enter inline-flex items-center gap-2 rounded-full border border-forest/25 bg-sage/75 px-3.5 py-1.5 text-xs font-medium text-forest">
                 <Leaf className="h-3.5 w-3.5" />
                 <span>Nature&apos;s Goodness. Your Wellness.</span>
               </div>
 
-              <h1 className="mobile-hero-enter text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06]">
-                Discover the Power of{" "}
-                <span className="text-forest">Nature</span>
+              <h1 className="mobile-hero-enter text-[38px] sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#111512]">
+                Discover the
+                <br />
+                Power of{" "}
+                <span className="relative inline-block text-forest">
+                  Nature
+                  <svg
+                    viewBox="0 0 220 14"
+                    fill="none"
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-0 w-full h-2.5 text-forest"
+                  >
+                    <path
+                      d="M3 10.5C65 3.5 145 2.5 217 8.5"
+                      stroke="currentColor"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
               </h1>
 
-              <p className="mobile-hero-enter text-sm sm:text-base leading-relaxed text-muted-grey">
+              <p className="mobile-hero-enter mx-auto md:mx-0 max-w-md text-sm sm:text-base leading-relaxed text-charcoal/75">
                 Premium herbal solutions for a healthier, happier and more
                 balanced life.
               </p>
 
-              <div className="mobile-hero-enter flex flex-wrap items-center gap-3 pt-1">
+              <div className="mobile-hero-enter flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
                 <Link
                   href="/shop"
-                  className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-xs font-semibold text-white shadow-md"
+                  className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-xs font-semibold text-white shadow-md shadow-forest/15"
                 >
                   <span>Explore Products</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -527,23 +779,86 @@ export function NatureUnfoldsExperience() {
                 <button
                   type="button"
                   onClick={() => setStoryOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-charcoal/20 bg-white px-5 py-3.5 text-xs font-semibold text-charcoal"
+                  className="inline-flex items-center gap-2.5 rounded-full px-2 py-2 text-xs font-semibold text-charcoal"
                 >
-                  <Play className="h-3.5 w-3.5 fill-charcoal" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-charcoal/25 bg-white/85 shadow-2xs">
+                    <Play className="h-3.5 w-3.5 fill-charcoal ml-0.5" />
+                  </span>
                   <span>Watch Story</span>
                 </button>
               </div>
             </div>
 
-            <div className="mobile-hero-enter relative aspect-[4/4.3] w-full max-w-md mx-auto overflow-hidden rounded-3xl border border-white/60 bg-white shadow-xl">
-              <Image
-                src={BRAND_IMAGES.hero.featuredVessel}
-                alt="Suspended herbal apothecary jar"
-                fill
-                sizes="(max-width: 640px) 92vw, 448px"
-                className="object-cover object-center"
-                priority
+            {/* Right / Bottom Jar + Leaves + Moss Rock */}
+            <div className="mobile-hero-enter md:col-span-6 relative mx-auto flex w-full max-w-sm flex-col items-center pt-2 md:pt-0">
+              {/* Floating Botanical Leaves */}
+              <div
+                aria-hidden="true"
+                className="mobile-leaf-a pointer-events-none absolute left-2 top-4 z-20 h-14 w-14 sm:h-16 sm:w-16 -rotate-12"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className="object-contain drop-shadow-md"
+                />
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="mobile-leaf-b pointer-events-none absolute right-2 top-12 z-20 h-16 w-16 sm:h-20 sm:w-20 rotate-[42deg]"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-contain drop-shadow-md"
+                />
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 bottom-20 z-30 h-12 w-12 rotate-[25deg] blur-[0.4px]"
+              >
+                <Image
+                  src={BRAND_IMAGES.hero.floatingLeaf}
+                  alt=""
+                  fill
+                  sizes="48px"
+                  className="object-contain drop-shadow-sm"
+                />
+              </div>
+
+              <div className="mobile-jar-float relative z-30 aspect-[795/912] w-[240px] sm:w-[275px] md:w-[290px]">
+                <Image
+                  src={BRAND_IMAGES.hero.featuredVessel}
+                  alt="Kemcare Natural herbal wellness glass jar"
+                  fill
+                  sizes="290px"
+                  className="object-contain drop-shadow-[0_22px_30px_rgba(15,43,29,0.24)]"
+                  priority
+                />
+              </div>
+
+              {/* Studio Shadow */}
+              <div
+                aria-hidden="true"
+                className="relative z-20 -mt-1 h-4 w-36 rounded-full bg-charcoal/30 blur-md"
               />
+
+              {/* Moss Rock Platform */}
+              <div className="relative z-20 -mt-3 aspect-[1128/305] w-full max-w-[340px] sm:max-w-[380px]">
+                <Image
+                  src={BRAND_IMAGES.hero.mossRock}
+                  alt=""
+                  fill
+                  sizes="380px"
+                  className="object-contain object-bottom"
+                  priority
+                />
+              </div>
             </div>
           </div>
         </section>

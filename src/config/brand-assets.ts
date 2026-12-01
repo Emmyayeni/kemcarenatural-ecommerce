@@ -10,7 +10,10 @@ export const BRAND_IMAGES = {
   logo: "/images/logo-badge.jpg",
   hero: {
     canopyBackdrop: "/images/hero/forest-canopy.jpg",
-    featuredVessel: "/images/hero/hero-jar.jpg",
+    bgCurve: "/images/hero/hero-bg-curve.jpg",
+    featuredVessel: "/images/hero/hero-jar.png",
+    mossRock: "/images/hero/hero-moss-rock.png",
+    floatingLeaf: "/images/hero/hero-leaf.png",
   },
   ingredients: {
     botanicalExtraction: "/images/ingredients/botanical-extraction.jpg",

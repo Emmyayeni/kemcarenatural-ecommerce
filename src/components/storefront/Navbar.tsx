@@ -36,7 +36,7 @@ export function Navbar() {
   return (
     <div className="sticky top-0 z-40 w-full">
       {/* Main Header */}
-      <header className="w-full border-b border-light-border/80 bg-white/90 backdrop-blur-xl transition-all">
+      <header className="w-full border-b border-charcoal/5 bg-[#F7F6F0]/80 backdrop-blur-md transition-all">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Brand Logo */}
           <Link
