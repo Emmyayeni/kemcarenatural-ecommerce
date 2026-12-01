@@ -1,16 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { submitContactEnquiry } from "@/services/contact.service";
 
 export default function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await submitContactEnquiry({ name, email, subject, message });
+      if (!res.success) {
+        setError(res.error ?? "Failed to send message.");
+      } else {
+        setSubmitted(true);
+      }
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -46,18 +67,35 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {error && (
+                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase text-charcoal/70">
                       Your Name
                     </label>
-                    <Input required placeholder="Amaka Adeleke" />
+                    <Input
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Amaka Adeleke"
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase text-charcoal/70">
                       Email Address
                     </label>
-                    <Input required type="email" placeholder="you@example.com" />
+                    <Input
+                      required
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                    />
                   </div>
                 </div>
 
@@ -65,7 +103,12 @@ export default function ContactPage() {
                   <label className="text-xs font-semibold uppercase text-charcoal/70">
                     Subject
                   </label>
-                  <Input required placeholder="Product enquiry or order question" />
+                  <Input
+                    required
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Product enquiry or order question"
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -75,14 +118,16 @@ export default function ContactPage() {
                   <textarea
                     required
                     rows={5}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us how we can help..."
                     className="flex w-full rounded-lg border border-black/15 bg-white p-3.5 text-sm text-charcoal placeholder:text-charcoal/45 focus:outline-none focus:ring-2 focus:ring-forest"
                   />
                 </div>
 
-                <Button type="submit" size="lg" className="gap-2">
+                <Button type="submit" size="lg" className="gap-2" disabled={isSubmitting}>
                   <Send className="h-4 w-4" />
-                  Send Message
+                  {isSubmitting ? "Sending..." : "Send Message"}
                 </Button>
               </form>
             )}

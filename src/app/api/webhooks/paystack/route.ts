@@ -4,8 +4,6 @@ import { db } from "@/db";
 import { payments, orders, orderStatusHistory, paymentEvents } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-export const config = { api: { bodyParser: false } };
-
 function computeHmac(secret: string, body: string): string {
   return createHmac("sha512", secret).update(body).digest("hex");
 }

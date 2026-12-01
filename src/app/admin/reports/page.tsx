@@ -6,23 +6,27 @@ export const instant = false;
 
 const reportTypes = [
   {
+    slug: "sales",
     title: "Verified Sales & Revenue Report",
-    desc: "Complete accounting of verified sales, gateway fees, and net payouts.",
-    format: "CSV / XLSX",
+    desc: "Complete accounting of verified sales, discounts, delivery fees, and net totals.",
+    format: "CSV",
   },
   {
+    slug: "orders",
     title: "Order Fulfilment & Dispatch Report",
-    desc: "Full order line items, destinations, couriers, and tracking references.",
+    desc: "Full order line summaries, payment statuses, and courier tracking references.",
     format: "CSV",
   },
   {
-    title: "Inventory Balances & Movements Ledger",
-    desc: "Historical SKU movements, adjustments, and current physical balances.",
+    slug: "inventory",
+    title: "Inventory Balances & Stock Report",
+    desc: "Current SKU balances, reserved checkout units, available stock, and thresholds.",
     format: "CSV",
   },
   {
-    title: "Customer Lifetime Value Report",
-    desc: "Customer acquisition dates, verified order volume, and lifetime spend.",
+    slug: "customers",
+    title: "Registered Customers Export",
+    desc: "Customer names, verified emails, phone contacts, and account statuses.",
     format: "CSV",
   },
 ];
@@ -52,9 +56,9 @@ export default async function AdminReportsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {reportTypes.map((r, i) => (
+        {reportTypes.map((r) => (
           <div
-            key={i}
+            key={r.slug}
             className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4 flex flex-col justify-between"
           >
             <div className="space-y-2">
@@ -71,10 +75,16 @@ export default async function AdminReportsPage() {
               <span className="font-mono text-[11px] text-muted-grey">
                 Format: {r.format}
               </span>
-              <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
-                <Download className="h-3.5 w-3.5" />
-                Download Export
-              </Button>
+              <a
+                href={`/api/admin/reports/${r.slug}`}
+                download
+                className="inline-flex"
+              >
+                <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
+                  <Download className="h-3.5 w-3.5" />
+                  Download Export
+                </Button>
+              </a>
             </div>
           </div>
         ))}

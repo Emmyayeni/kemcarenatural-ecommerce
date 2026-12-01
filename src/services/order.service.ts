@@ -5,7 +5,8 @@ import { orders, orderItems, orderStatusHistory, payments } from "@/db/schema";
 import { inventory, inventoryMovements } from "@/db/schema";
 import { products } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
-import { getCurrentUser } from "@/lib/permissions";
+import { getCurrentUser, requireAdmin } from "@/lib/permissions";
+import { revalidatePath } from "next/cache";
 
 export interface CartItemInput {
   productId: string;
@@ -25,6 +26,8 @@ export interface CheckoutInput {
   state: string;
   deliveryFee: number; // Kobo
   subtotal: number; // Kobo
+  discountAmount?: number; // Kobo
+  couponCode?: string;
   totalAmount: number; // Kobo
   paymentGateway: "PAYSTACK" | "OPAY";
   customerNotes?: string;
@@ -71,7 +74,7 @@ export async function createOrder(input: CheckoutInput): Promise<{
           customerName: input.customerName,
           currency: "NGN",
           subtotal: input.subtotal,
-          discountAmount: 0,
+          discountAmount: input.discountAmount ?? 0,
           deliveryFee: input.deliveryFee,
           totalAmount: input.totalAmount,
           shippingAddress: {
@@ -248,6 +251,20 @@ export async function getAdminOrders(opts?: {
   });
 }
 
+export async function getOrderById(idOrOrderNumber: string) {
+  return db.query.orders.findFirst({
+    where: (orders, { or, eq }) =>
+      or(eq(orders.id, idOrOrderNumber), eq(orders.orderNumber, idOrOrderNumber)),
+    with: {
+      items: true,
+      statusHistory: {
+        orderBy: (history, { desc }) => [desc(history.createdAt)],
+      },
+      payments: true,
+    },
+  });
+}
+
 export async function updateOrderFulfilmentStatus(
   orderId: string,
   newStatus:
@@ -283,4 +300,95 @@ export async function updateOrderFulfilmentStatus(
   }
 
   return updated;
+}
+
+export async function assignDeliveryDispatch(input: {
+  orderId: string;
+  courierName: string;
+  trackingNumber: string;
+  fulfilmentStatus:
+    | "PROCESSING"
+    | "READY_TO_SHIP"
+    | "SHIPPED"
+    | "DELIVERED";
+  notes?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
+  if (!input.orderId || !input.courierName.trim()) {
+    return { success: false, error: "Order and courier name are required." };
+  }
+
+  try {
+    const [updated] = await db
+      .update(orders)
+      .set({
+        deliveryMethod: input.courierName.trim(),
+        trackingNumber: input.trackingNumber.trim() || null,
+        fulfilmentStatus: input.fulfilmentStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(orders.id, input.orderId))
+      .returning({ id: orders.id });
+
+    if (!updated) {
+      return { success: false, error: "Order not found." };
+    }
+
+    await db.insert(orderStatusHistory).values({
+      orderId: input.orderId,
+      type: "FULFILMENT",
+      previousStatus: null,
+      newStatus: input.fulfilmentStatus,
+      comment: `Courier: ${input.courierName.trim()}${
+        input.trackingNumber.trim() ? ` | Tracking: ${input.trackingNumber.trim()}` : ""
+      }${input.notes?.trim() ? ` | ${input.notes.trim()}` : ""}`,
+    });
+
+    revalidatePath("/admin/delivery");
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${input.orderId}`);
+    return { success: true };
+  } catch (err) {
+    console.error("assignDeliveryDispatch error:", err);
+    return { success: false, error: "Failed to assign courier dispatch." };
+  }
+}
+
+export async function reconcilePendingPayments(): Promise<{
+  checked: number;
+  verifiedCount: number;
+  message: string;
+}> {
+  await requireAdmin();
+
+  const pending = await db.query.payments.findMany({
+    where: eq(payments.status, "INITIALIZED"),
+    limit: 20,
+  });
+
+  if (pending.length === 0) {
+    return {
+      checked: 0,
+      verifiedCount: 0,
+      message: "All recorded gateway transactions are already settled.",
+    };
+  }
+
+  let verifiedCount = 0;
+  for (const p of pending) {
+    if (p.provider === "PAYSTACK") {
+      const res = await verifyPaystackPayment(p.providerReference);
+      if (res.verified) verifiedCount++;
+    }
+  }
+
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/orders");
+
+  return {
+    checked: pending.length,
+    verifiedCount,
+    message: `Checked ${pending.length} pending transaction(s); ${verifiedCount} confirmed via gateway.`,
+  };
 }

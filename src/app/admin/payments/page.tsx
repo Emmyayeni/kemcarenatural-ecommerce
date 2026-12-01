@@ -1,45 +1,72 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/permissions";
 import { formatPrice } from "@/lib/utils";
-import { CreditCard, CheckCircle2, RefreshCw, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { db } from "@/db";
+import { payments } from "@/db/schema";
+import { desc } from "drizzle-orm";
+import { ReconcilePaymentsButton } from "@/components/admin/ReconcilePaymentsButton";
 
 export const instant = false;
 
-const transactions = [
+const sampleTransactions = [
   {
     ref: "pstk_tx_901928301",
+    orderId: "ord-1",
     order: "KEM-104921",
     customer: "Amaka Adeleke",
     gateway: "PAYSTACK",
     channel: "Mastercard •••• 4012",
     amount: 1600000,
-    status: "SUCCESSFUL",
+    status: "SUCCESS",
     date: "30 Nov 2026, 09:12 AM",
   },
   {
     ref: "pstk_tx_901928290",
+    orderId: "ord-2",
     order: "KEM-104920",
     customer: "Babatunde Fashola",
     gateway: "PAYSTACK",
     channel: "Bank Transfer",
     amount: 850000,
-    status: "SUCCESSFUL",
+    status: "SUCCESS",
     date: "29 Nov 2026, 04:45 PM",
-  },
-  {
-    ref: "opay_tx_772019401",
-    order: "KEM-104919",
-    customer: "Ngozi Okonjo",
-    gateway: "OPAY",
-    channel: "OPay Wallet",
-    amount: 2420000,
-    status: "SUCCESSFUL",
-    date: "29 Nov 2026, 02:18 PM",
   },
 ];
 
 export default async function AdminPaymentsPage() {
   await requireAdmin();
+
+  let liveTransactions: typeof sampleTransactions = [];
+  try {
+    const rows = await db.query.payments.findMany({
+      with: { order: true },
+      orderBy: [desc(payments.createdAt)],
+      limit: 50,
+    });
+
+    liveTransactions = rows.map((p) => ({
+      ref: p.providerReference,
+      orderId: p.orderId,
+      order: p.order?.orderNumber ?? p.orderId,
+      customer: p.order?.customerName ?? "Customer",
+      gateway: p.provider,
+      channel: p.channel || p.provider,
+      amount: p.amount,
+      status: p.status,
+      date: new Date(p.paidAt ?? p.createdAt).toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    }));
+  } catch (err) {
+    console.error("Failed to load live payments:", err);
+  }
+
+  const displayTx =
+    liveTransactions.length > 0 ? liveTransactions : sampleTransactions;
 
   return (
     <div className="space-y-6">
@@ -56,12 +83,7 @@ export default async function AdminPaymentsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
-            <RefreshCw className="h-3.5 w-3.5" />
-            Reconcile Gateway
-          </Button>
-        </div>
+        <ReconcilePaymentsButton />
       </div>
 
       <div className="rounded-2xl border border-light-border bg-white shadow-2xs overflow-hidden">
@@ -79,13 +101,18 @@ export default async function AdminPaymentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-light-border">
-              {transactions.map((tx) => (
+              {displayTx.map((tx) => (
                 <tr key={tx.ref} className="hover:bg-cream/40 transition-colors">
                   <td className="py-3.5 px-6 font-mono font-bold text-charcoal">
                     {tx.ref}
                   </td>
                   <td className="py-3.5 px-4 font-mono font-semibold text-forest">
-                    {tx.order}
+                    <Link
+                      href={`/admin/orders/${tx.orderId}`}
+                      className="hover:underline"
+                    >
+                      {tx.order}
+                    </Link>
                   </td>
                   <td className="py-3.5 px-4 font-medium text-charcoal">
                     {tx.customer}
@@ -98,7 +125,15 @@ export default async function AdminPaymentsPage() {
                     {formatPrice(tx.amount)}
                   </td>
                   <td className="py-3.5 px-4 text-center">
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        tx.status === "SUCCESS"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : tx.status === "FAILED" || tx.status === "REVERSED"
+                          ? "bg-red-100 text-red-700"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
                       {tx.status}
                     </span>
                   </td>

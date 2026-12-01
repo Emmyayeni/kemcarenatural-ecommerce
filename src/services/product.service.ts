@@ -234,6 +234,22 @@ export async function archiveProduct(
   return { success: true };
 }
 
+export async function toggleProductPublish(
+  productId: string,
+  publish: boolean
+): Promise<{ success: boolean }> {
+  await requireAdmin();
+  await db
+    .update(products)
+    .set({ isPublished: publish, updatedAt: new Date() })
+    .where(eq(products.id, productId));
+
+  revalidatePath("/admin/products");
+  revalidatePath("/shop");
+  revalidatePath("/");
+  return { success: true };
+}
+
 export async function getAllCategories() {
   return db.select().from(categories).orderBy(categories.sortOrder);
 }

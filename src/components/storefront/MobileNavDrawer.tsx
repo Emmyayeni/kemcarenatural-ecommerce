@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, Leaf, Search, User, ShoppingBag, Phone, Mail } from "lucide-react";
@@ -16,7 +17,12 @@ interface MobileNavDrawerProps {
 
 export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { totalItems } = useCart();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const accountHref = user
     ? user.role === "ADMIN"
@@ -35,15 +41,17 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
         <Menu className="h-5 w-5" />
       </button>
 
-      {/* Drawer Overlay */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden">
-          <div
-            className="fixed inset-0 bg-charcoal/40 backdrop-blur-xs transition-opacity"
-            onClick={() => setIsOpen(false)}
-          />
+      {/* Drawer Overlay (portaled to document.body to escape header backdrop-blur containing block) */}
+      {mounted &&
+        isOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex md:hidden">
+            <div
+              className="fixed inset-0 bg-charcoal/45 backdrop-blur-xs transition-opacity"
+              onClick={() => setIsOpen(false)}
+            />
 
-          <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-cream shadow-2xl transition-transform">
+            <div className="relative ml-auto flex h-full w-full max-w-xs flex-col bg-ivory shadow-2xl transition-transform">
             {/* Drawer Header */}
             <div className="flex h-16 items-center justify-between border-b border-light-border px-6">
               <Link
@@ -94,13 +102,13 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
                 {[
                   { label: "Home", href: "/" },
                   { label: "Shop All Products", href: "/shop" },
-                  { label: "Herbal Extracts", href: "/shop?category=herbal-extracts" },
-                  { label: "Natural Teas", href: "/shop?category=natural-teas" },
-                  { label: "Botanical Oils", href: "/shop?category=botanical-oils" },
-                  { label: "Body & Balms", href: "/shop?category=body-balms" },
-                  { label: "Our Story", href: "/about" },
-                  { label: "The Journal", href: "/journal" },
-                  { label: "Contact Us", href: "/contact" },
+                  { label: "Herbal Teas & Infusions", href: "/shop?category=natural-teas" },
+                  { label: "Herbal Extracts & Powders", href: "/shop?category=herbal-extracts" },
+                  { label: "Pure Botanical Oils", href: "/shop?category=botanical-oils" },
+                  { label: "Body Butters & Balms", href: "/shop?category=body-balms" },
+                  { label: "Blog", href: "/journal" },
+                  { label: "About", href: "/about" },
+                  { label: "Contact", href: "/contact" },
                 ].map((item) => (
                   <Link
                     key={item.href}
@@ -164,8 +172,9 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }

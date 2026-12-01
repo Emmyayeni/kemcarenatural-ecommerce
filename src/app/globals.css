@@ -1,72 +1,82 @@
 @import "tailwindcss";
 
 :root {
-  /* Brand visual identity */
-  --brand-forest: #174b35;
-  --brand-deep-forest: #103a2b;
-  --brand-sage: #eaf3e8;
-  --brand-cream: #f8f7f0;
-  --brand-charcoal: #202820;
-  --brand-white: #ffffff;
-  --brand-muted: #727970;
-  --brand-border: #e7eae4;
+  /* Refined Kemcare Natural Palette */
+  --brand-forest: #173D2A;
+  --brand-deep-forest: #0F2B1D;
+  --brand-sage: #EDEFE5;
+  --brand-ivory: #F8F7F2;
+  --brand-gold: #B99B70;
+  --brand-charcoal: #1B201C;
+  --brand-white: #FFFFFF;
+  --brand-muted: #687067;
+  --brand-border: #E5E7DF;
 
   /* Semantic UI Tokens */
-  --background: var(--brand-cream);
+  --background: var(--brand-ivory);
   --foreground: var(--brand-charcoal);
 
-  --card: #ffffff;
+  --card: var(--brand-white);
   --card-foreground: var(--brand-charcoal);
 
-  --popover: #ffffff;
+  --popover: var(--brand-white);
   --popover-foreground: var(--brand-charcoal);
 
   --primary: var(--brand-forest);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--brand-white);
 
   --secondary: var(--brand-sage);
-  --secondary-foreground: var(--brand-deep-forest);
+  --secondary-foreground: var(--brand-forest);
 
-  --muted: #f4f5f1;
+  --muted: #F2F3EC;
   --muted-foreground: var(--brand-muted);
 
   --accent: var(--brand-sage);
-  --accent-foreground: var(--brand-deep-forest);
+  --accent-foreground: var(--brand-forest);
 
-  --destructive: #c0392b;
-  --destructive-foreground: #ffffff;
+  --destructive: #B93829;
+  --destructive-foreground: #FFFFFF;
 
   --border: var(--brand-border);
   --input: var(--brand-border);
   --ring: var(--brand-forest);
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 }
 
 @theme {
   --color-forest: var(--brand-forest);
   --color-deep-forest: var(--brand-deep-forest);
+  --color-deep-green: var(--brand-deep-forest);
   --color-sage: var(--brand-sage);
-  --color-cream: var(--brand-cream);
+  --color-cream: var(--brand-ivory);
+  --color-ivory: var(--brand-ivory);
+  --color-gold: var(--brand-gold);
   --color-charcoal: var(--brand-charcoal);
   --color-muted-grey: var(--brand-muted);
   --color-light-border: var(--brand-border);
 
-  --font-heading: var(--font-manrope);
-  --font-body: var(--font-inter);
+  --font-heading: var(--font-geist), var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-inter), var(--font-geist), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
 }
 
 /* Subtle scrollbar */
@@ -78,9 +88,9 @@ h1, h2, h3, h4, h5, h6 {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d8dcd5;
+  background: #D5D9CE;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #b5bcaf;
+  background: #B5BCAD;
 }

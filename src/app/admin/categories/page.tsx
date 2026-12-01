@@ -1,111 +1,61 @@
 import { requireAdmin } from "@/lib/permissions";
-import { Plus, Tags, MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { getAllCategories } from "@/services/product.service";
+import { CategoryManager } from "@/components/admin/CategoryManager";
 
 export const instant = false;
 
-const categories = [
+const defaultCategories = [
   {
+    id: "cat-1",
     name: "Herbal Extracts & Powders",
     slug: "herbal-extracts",
+    description: "Concentrated shade-dried extracts and single-origin powders.",
     productsCount: 1,
-    desc: "Concentrated shade-dried extracts and single-origin powders.",
-    status: "ACTIVE",
   },
   {
+    id: "cat-2",
     name: "Natural Wellness Teas",
     slug: "natural-teas",
+    description: "Wild herbal infusions crafted for calm, digestion and vitality.",
     productsCount: 1,
-    desc: "Wild herbal infusions crafted for calm, digestion and vitality.",
-    status: "ACTIVE",
   },
   {
+    id: "cat-3",
     name: "Pure Botanical Oils",
     slug: "botanical-oils",
+    description: "Cold-pressed therapeutic seed and plant oils crafted in Nigeria.",
     productsCount: 1,
-    desc: "Cold-pressed therapeutic seed and plant oils crafted in Nigeria.",
-    status: "ACTIVE",
   },
   {
+    id: "cat-4",
     name: "Organic Body & Balms",
     slug: "body-balms",
+    description: "Restorative unrefined African butters and herbal botanical salves.",
     productsCount: 1,
-    desc: "Restorative unrefined African butters and herbal botanical salves.",
-    status: "ACTIVE",
   },
 ];
 
 export default async function AdminCategoriesPage() {
   await requireAdmin();
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-            Taxonomy Management
-          </span>
-          <h1 className="mt-1 text-2xl font-bold text-charcoal font-heading">
-            Categories ({categories.length})
-          </h1>
-          <p className="text-xs text-muted-grey">
-            Organize products into botanical categories and storefront filters.
-          </p>
-        </div>
+  let categories: any[] = [];
+  try {
+    const raw = await getAllCategories();
+    if (raw && raw.length > 0) {
+      categories = raw.map((c) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        description: c.description,
+        productsCount: 0,
+      }));
+    }
+  } catch (err) {
+    console.error("Failed to fetch live categories:", err);
+  }
 
-        <Button size="sm" className="gap-1.5 self-start sm:self-auto shadow-xs">
-          <Plus className="h-3.5 w-3.5" />
-          Add Category
-        </Button>
-      </div>
+  const displayCategories =
+    categories.length > 0 ? categories : defaultCategories;
 
-      <div className="rounded-2xl border border-light-border bg-white shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-light-border bg-cream/50 text-muted-grey">
-              <tr>
-                <th className="py-3.5 px-6 font-semibold">Category Name</th>
-                <th className="py-3.5 px-4 font-semibold">Slug</th>
-                <th className="py-3.5 px-6 font-semibold">Description</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Products</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Status</th>
-                <th className="py-3.5 px-6 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-border">
-              {categories.map((c) => (
-                <tr key={c.slug} className="hover:bg-cream/40 transition-colors">
-                  <td className="py-3 px-6 font-bold text-charcoal font-heading">
-                    {c.name}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-muted-grey">
-                    {c.slug}
-                  </td>
-                  <td className="py-3 px-6 text-charcoal/75 max-w-xs truncate">
-                    {c.desc}
-                  </td>
-                  <td className="py-3 px-4 text-center font-semibold text-charcoal">
-                    {c.productsCount}
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="py-3 px-6 text-right">
-                    <button
-                      type="button"
-                      className="rounded-lg p-1 text-muted-grey hover:bg-cream hover:text-charcoal"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
+  return <CategoryManager initialCategories={displayCategories} />;
 }

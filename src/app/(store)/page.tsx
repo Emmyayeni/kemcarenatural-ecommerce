@@ -1,18 +1,31 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Leaf,
-  ShieldCheck,
-  Sparkles,
-  HeartHandshake,
-  Star,
-  CheckCircle2,
-  Clock,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/components/product/ProductCard";
+import Image from "next/image";
 import { getPublishedProducts } from "@/repositories/product.repository";
 import { getPublishedArticles } from "@/repositories/article.repository";
+import { ProductCard } from "@/components/product/ProductCard";
+import { NatureUnfoldsExperience } from "@/components/storefront/NatureUnfoldsExperience";
+import { NewsletterSubscribeForm } from "@/components/storefront/NewsletterSubscribeForm";
+import {
+  MaskedTextReveal,
+  ExpandingVisual,
+} from "@/components/motion/ScrollPrimitives";
+import { FadeIn } from "@/components/ui/motion";
+import {
+  BRAND_IMAGES,
+  WELLNESS_CUP_CARDS,
+  PLACEHOLDER_PRODUCTS,
+  PLACEHOLDER_TESTIMONIALS,
+  PLACEHOLDER_ARTICLES,
+} from "@/config/brand-assets";
+import {
+  Leaf,
+  ShieldCheck,
+  Truck,
+  Headphones,
+  ArrowRight,
+  Mail,
+  Quote,
+} from "lucide-react";
 
 export const instant = false;
 
@@ -29,613 +42,387 @@ export default async function HomePage() {
     console.error("Error loading homepage data:", error);
   }
 
-  // Graceful fallback for initial zero-database state
   if (bestSellers.length === 0) {
-    bestSellers = [
-      {
-        id: "prod-1",
-        name: "Kemcare Pure Moringa Leaf Powder",
-        slug: "kemcare-pure-moringa-leaf-powder",
-        basePrice: 850000,
-        salePrice: 750000,
-        imageUrl:
-          "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
-        stock: 45,
-        category: "Herbal Extracts",
-      },
-      {
-        id: "prod-2",
-        name: "Vitality Herbal Tea Infusion",
-        slug: "vitality-herbal-tea-infusion",
-        basePrice: 650000,
-        salePrice: null,
-        imageUrl:
-          "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        stock: 60,
-        category: "Natural Teas",
-      },
-      {
-        id: "prod-3",
-        name: "Organic Cold-Pressed Neem Oil",
-        slug: "organic-cold-pressed-neem-oil",
-        basePrice: 520000,
-        salePrice: null,
-        imageUrl:
-          "https://images.unsplash.com/photo-1608248597359-0a6042ef620e?auto=format&fit=crop&w=800&q=80",
-        stock: 35,
-        category: "Botanical Oils",
-      },
-      {
-        id: "prod-4",
-        name: "Restorative African Shea & Calendula Butter",
-        slug: "restorative-african-shea-calendula-butter",
-        basePrice: 780000,
-        salePrice: null,
-        imageUrl:
-          "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80",
-        stock: 40,
-        category: "Body & Balms",
-      },
-    ];
+    bestSellers = PLACEHOLDER_PRODUCTS;
+  }
+
+  if (journalArticles.length === 0) {
+    journalArticles = PLACEHOLDER_ARTICLES;
   }
 
   return (
-    <div className="flex flex-col">
-      {/* 01 · Hero Section */}
-      <section className="relative overflow-hidden bg-cream py-20 sm:py-28 lg:py-32">
+    <div className="w-full bg-ivory overflow-x-clip">
+      {/* 1. Signature Hero & Jar-Drop Scroll Experience */}
+      <NatureUnfoldsExperience />
+
+      {/* 2. Trust & Benefits Horizontal Strip */}
+      <section className="border-y border-light-border bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="max-w-2xl space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-sage px-3.5 py-1 text-xs font-semibold text-deep-forest">
-                <Leaf className="h-3.5 w-3.5" />
-                <span>Pure Nigerian Botanicals</span>
-              </div>
-              <h1 className="text-4xl font-bold tracking-tight text-charcoal sm:text-5xl lg:text-6xl font-heading leading-[1.08]">
-                A More Thoughtful Way to Wellness.
-              </h1>
-              <p className="text-base sm:text-lg leading-relaxed text-charcoal/75 max-w-xl">
-                Discover thoughtfully selected natural wellness products designed
-                to complement your everyday wellbeing routine. Formulated with
-                uncompromised purity and traditional botanical wisdom.
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link href="/shop">
-                  <Button size="lg" className="gap-2">
-                    Explore Products
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <Link href="/about">
-                  <Button variant="outline" size="lg">
-                    Discover Our Story
-                  </Button>
-                </Link>
-              </div>
-
-              {/* Quick Trust Highlights */}
-              <div className="pt-6 flex flex-wrap items-center gap-6 text-xs text-charcoal/65 border-t border-light-border">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-forest" />
-                  <span>100% Traceable Herbs</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-forest" />
-                  <span>Cold-Pressed & Unrefined</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-forest" />
-                  <span>Nationwide Nigerian Dispatch</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Editorial Visual */}
-            <div className="relative aspect-[4/3] lg:aspect-square w-full overflow-hidden rounded-3xl bg-sage/40 border border-light-border shadow-xs lg:col-span-5">
-              <div className="absolute top-4 right-4 z-10 flex h-14 w-14 items-center justify-center rounded-full bg-white/95 p-1 shadow-md backdrop-blur-xs border border-white/40">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/logo-badge.jpg"
-                  alt="Kemcare Natural Seal"
-                  className="h-full w-full rounded-full object-cover"
-                />
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=80"
-                alt="Kemcare Natural Botanicals"
-                className="h-full w-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent flex items-end p-6 sm:p-8">
-                <div className="text-white space-y-1">
-                  <p className="text-xs uppercase tracking-widest font-semibold text-sage">
-                    Ethical Harvest
-                  </p>
-                  <p className="text-lg font-bold font-heading">
-                    Small-Batch Shade-Dried Moringa
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 · Featured Categories */}
-      <section className="bg-white py-20 border-y border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Apothecary Catalogue
+          <div className="grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-light-border lg:grid-cols-4">
+            <div className="flex items-center justify-center gap-3 py-6 px-4">
+              <Leaf className="h-4 w-4 text-forest shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-charcoal">
+                Natural Ingredients
               </span>
-              <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading">
-                Explore Our Collections
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-charcoal/70">
-                Pure, targeted preparations crafted for daily vitality and calm.
-              </p>
             </div>
-            <Link
-              href="/shop"
-              className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1"
-            >
-              Browse complete collection <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: "Herbal Extracts & Powders",
-                desc: "Shade-dried nutrient powders supporting whole-body balance.",
-                slug: "herbal-extracts",
-                image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80",
-              },
-              {
-                title: "Natural Wellness Teas",
-                desc: "Wild lemongrass, ginger root, and soothing floral blends.",
-                slug: "natural-teas",
-                image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80",
-              },
-              {
-                title: "Pure Botanical Oils",
-                desc: "Cold-pressed virgin neem, baobab, and therapeutic oils.",
-                slug: "botanical-oils",
-                image: "https://images.unsplash.com/photo-1608248597359-0a6042ef620e?auto=format&fit=crop&w=600&q=80",
-              },
-              {
-                title: "Organic Body & Balms",
-                desc: "Unrefined shea butter salves for barrier hydration.",
-                slug: "body-balms",
-                image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80",
-              },
-            ].map((col) => (
-              <Link
-                key={col.slug}
-                href={`/shop?category=${col.slug}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-light-border bg-cream/40 transition-all hover:border-forest/40 hover:shadow-xs"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-sage/20 relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={col.image}
-                    alt={col.title}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-base font-bold text-charcoal font-heading group-hover:text-forest transition-colors">
-                      {col.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-charcoal/70 leading-relaxed">
-                      {col.desc}
-                    </p>
-                  </div>
-                  <span className="mt-4 text-xs font-semibold text-forest inline-flex items-center gap-1">
-                    Shop collection <ArrowRight className="h-3 w-3" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 03 · Best Sellers Section */}
-      <section className="bg-cream py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Customer Favourites
+            <div className="flex items-center justify-center gap-3 py-6 px-4">
+              <ShieldCheck className="h-4 w-4 text-forest shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-charcoal">
+                Quality Focused
               </span>
-              <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading">
-                Best-Selling Formulations
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-charcoal/70">
-                Our most revered botanical remedies for everyday nourishment.
-              </p>
             </div>
-            <Link
-              href="/shop"
-              className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1"
-            >
-              View all products <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {bestSellers.map((item) => (
-              <ProductCard
-                key={item.id}
-                id={item.id}
-                name={item.name}
-                slug={item.slug}
-                basePrice={item.basePrice}
-                salePrice={item.salePrice}
-                imageUrl={
-                  item.imageUrl ||
-                  item.images?.[0]?.url ||
-                  "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80"
-                }
-                stock={item.stock ?? item.inventory?.availableQuantity ?? 20}
-                categoryName={item.category || item.productCategories?.[0]?.category?.name}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 04 · Brand Story Section */}
-      <section className="bg-white py-20 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-5 relative aspect-square overflow-hidden rounded-3xl border border-light-border bg-sage/30">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1000&q=80"
-                alt="Brand philosophy and natural botanicals"
-                className="h-full w-full object-cover"
-              />
-            </div>
-
-            <div className="lg:col-span-7 space-y-6">
-              <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Heritage & Purity
+            <div className="flex items-center justify-center gap-3 py-6 px-4">
+              <Truck className="h-4 w-4 text-forest shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-charcoal">
+                Nationwide Delivery
               </span>
-              <h2 className="text-3xl sm:text-4xl font-bold text-charcoal font-heading leading-tight">
-                Rooted in Nature. Made with Intention.
-              </h2>
-              <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed">
-                Kemcare Natural was founded on a simple truth: nature provides
-                everything our bodies require to thrive when we cultivate with
-                respect and process with care.
-              </p>
-              <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed">
-                We reject synthetic fragrances, petroleum fillers, and opaque
-                proprietary blends. Every single powder, oil, and balm is
-                traceable directly to authentic Nigerian botanical origins,
-                crafted in gentle batches to preserve living potency.
-              </p>
-
-              <div className="pt-2">
-                <Link href="/about">
-                  <Button variant="outline" className="gap-2">
-                    Read Our Complete Story
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
+            </div>
+            <div className="flex items-center justify-center gap-3 py-6 px-4">
+              <Headphones className="h-4 w-4 text-forest shrink-0" />
+              <span className="text-xs sm:text-sm font-medium text-charcoal">
+                Customer Support
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 05 · Featured Botanical Spotlight */}
-      <section className="bg-sage/40 py-20 border-y border-light-border">
+      {/* 3. Wellness in Every Cup (Reference Showcase) */}
+      <section className="bg-ivory py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-white border border-light-border p-8 sm:p-12 lg:p-16 shadow-xs">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-              <div className="space-y-6">
-                <span className="inline-block rounded-full bg-sage px-3 py-1 text-xs font-semibold text-deep-forest">
-                  Botanical Spotlight
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+            {/* Left Intro + Herbal Cup */}
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-12 items-center gap-6">
+              <div className="sm:col-span-7 space-y-4">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-forest">
+                  Our Products
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-charcoal font-heading">
-                  Moringa Oleifera: West Africa&apos;s Tree of Life
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-charcoal font-heading leading-tight">
+                  Wellness in Every Cup
                 </h2>
-                <p className="text-sm leading-relaxed text-charcoal/75">
-                  Cultivated without synthetic pesticides in Northern Nigeria,
-                  our Moringa leaves are gently shade-dried at low temperatures
-                  to protect delicate phytonutrients, iron, calcium, and vitamin
-                  synergy.
+                <p className="text-xs sm:text-sm leading-relaxed text-muted-grey">
+                  Explore our range of premium herbal teas and wellness
+                  products.
                 </p>
-                <ul className="space-y-2.5 text-xs text-charcoal/80">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-forest shrink-0" />
-                    <span>Bio-available micronutrients for sustained energy</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-forest shrink-0" />
-                    <span>Pure single-ingredient whole leaf powder</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-forest shrink-0" />
-                    <span>Ethically sourced directly from partner grower families</span>
-                  </li>
-                </ul>
-
-                <div className="pt-2">
-                  <Link href="/product/kemcare-pure-moringa-leaf-powder">
-                    <Button size="lg" className="gap-2">
-                      Shop Moringa Powder (₦7,500)
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
+                <div className="pt-1">
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-deep-forest"
+                  >
+                    <span>View All Products</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>
 
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-sage/30">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80"
-                  alt="Pure Moringa Powder Preparation"
-                  className="h-full w-full object-cover"
-                />
+              <div className="sm:col-span-5">
+                <div className="relative aspect-square w-full max-w-[200px] mx-auto overflow-hidden rounded-2xl bg-ivory">
+                  <Image
+                    src={BRAND_IMAGES.ingredients.cupTea}
+                    alt="Warm golden herbal tea infusion in glass cup"
+                    fill
+                    sizes="200px"
+                    className="object-cover object-center"
+                  />
+                </div>
               </div>
+            </div>
+
+            {/* Right 4 Botanical Ingredient / Product Cards */}
+            <div className="lg:col-span-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {WELLNESS_CUP_CARDS.map((item, idx) => (
+                <FadeIn key={item.name} delay={idx * 0.06} className="h-full">
+                  <Link
+                    href={`/product/${item.slug}`}
+                    className="group flex h-full flex-col items-center justify-between rounded-2xl border border-light-border bg-white p-4 text-center shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-forest/30 hover:shadow-md"
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-ivory">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="(max-width: 640px) 45vw, 180px"
+                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="mt-3 space-y-1">
+                      <h3 className="text-sm font-bold text-charcoal group-hover:text-forest transition-colors font-heading">
+                        {item.name}
+                      </h3>
+                      <p className="text-[11px] text-muted-grey leading-snug">
+                        {item.subtitle}
+                      </p>
+                      <span className="inline-flex items-center gap-1 pt-1 text-[11px] font-semibold text-forest opacity-85 group-hover:opacity-100">
+                        View Product <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </Link>
+                </FadeIn>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 06 · Why Choose Kemcare Natural */}
-      <section className="bg-cream py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-              The Kemcare Promise
-            </span>
-            <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading sm:text-4xl">
-              Why Thoughtful Customers Trust Us
-            </h2>
-            <p className="mt-2 text-xs sm:text-sm text-charcoal/70">
-              Clear standards, zero compromise, and absolute respect for your
-              wellbeing.
+      {/* 4. About Kemcare Natural / Nature & Ingredients Expansion */}
+      <section className="bg-white py-20 sm:py-28 border-t border-light-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <MaskedTextReveal className="lg:col-span-7 space-y-3">
+              <div className="overflow-hidden">
+                <span className="reveal-line block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+                  About Kemcare Natural
+                </span>
+              </div>
+              <div className="overflow-hidden">
+                <h2 className="reveal-line text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-charcoal font-heading leading-tight">
+                  Pure Ingredients,{" "}
+                  <span className="font-serif italic font-normal text-forest">
+                    Thoughtfully Crafted.
+                  </span>
+                </h2>
+              </div>
+            </MaskedTextReveal>
+
+            <p className="lg:col-span-5 text-sm leading-relaxed text-muted-grey">
+              From shade-dried leaves to cold-pressed botanical oils, every
+              harvest batch is processed gently to preserve natural phytonutrients
+              without synthetic fillers.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="rounded-2xl border border-light-border bg-white p-8 space-y-4 shadow-2xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sage text-forest">
-                <ShieldCheck className="h-6 w-6" />
+          <ExpandingVisual>
+            <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-3xl border border-light-border bg-sage shadow-sm">
+              <Image
+                src={BRAND_IMAGES.ingredients.botanicalExtraction}
+                alt="Botanical extraction and pure herbal ingredients"
+                fill
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-charcoal/55 via-charcoal/15 to-transparent" />
+              <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 max-w-md space-y-3 text-white">
+                <p className="text-xs sm:text-sm leading-relaxed text-white/90">
+                  Single-origin Nigerian botanicals crafted in small batches for
+                  daily equilibrium.
+                </p>
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-xs font-semibold text-forest transition-colors hover:bg-white"
+                >
+                  <span>Our Story &amp; Standards</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <h3 className="text-lg font-bold font-heading text-charcoal">
-                100% Honest Formulation
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-                What is written on our jar is what is inside. No hidden
-                preservatives, artificial binders, or unauthorized dilutions.
-              </p>
             </div>
-
-            <div className="rounded-2xl border border-light-border bg-white p-8 space-y-4 shadow-2xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sage text-forest">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold font-heading text-charcoal">
-                Small-Batch Freshness
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-                We mill botanical powders and pour butters in small weekly
-                batches to protect active aromatic oils and potency.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-light-border bg-white p-8 space-y-4 shadow-2xs">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sage text-forest">
-                <HeartHandshake className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold font-heading text-charcoal">
-                Direct Nigerian Sourcing
-              </h3>
-              <p className="text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-                We work directly with sustainable farming partners across
-                Nigeria, fostering ethical compensation and community roots.
-              </p>
-            </div>
-          </div>
+          </ExpandingVisual>
         </div>
       </section>
 
-      {/* 07 · The Kemcare Journal */}
-      <section className="bg-white py-20 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Wellness Education
-              </span>
-              <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading">
-                From The Kemcare Journal
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-charcoal/70">
-                Insights, ritual guides, and botanical research for daily balance.
+      {/* 5. Featured Products Section */}
+      <section className="bg-ivory py-20 sm:py-28 border-t border-light-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <MaskedTextReveal className="max-w-lg space-y-2.5">
+              <div className="overflow-hidden">
+                <span className="reveal-line block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+                  Featured Formulations
+                </span>
+              </div>
+              <div className="overflow-hidden">
+                <h2 className="reveal-line text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal font-heading">
+                  Nature&apos;s Best, In One Place.
+                </h2>
+              </div>
+              <p className="text-sm text-muted-grey leading-relaxed">
+                Small-batch herbal teas, nutrient-dense powders, and pure
+                botanical oils formulated for everyday vitality.
               </p>
-            </div>
+            </MaskedTextReveal>
+
             <Link
-              href="/journal"
-              className="text-xs font-semibold text-forest hover:underline inline-flex items-center gap-1"
+              href="/shop"
+              className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-forest px-6 py-3 text-xs font-semibold text-white transition-all hover:bg-deep-forest shadow-2xs"
             >
-              Explore all essays <ArrowRight className="h-3.5 w-3.5" />
+              <span>Browse All Products</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                title:
-                  "The Ancient Power of Moringa: Nigeria's Green Miracle for Modern Vitality",
-                slug: "ancient-power-of-moringa",
-                category: "Herbal Wisdom",
-                readTime: 4,
-                image:
-                  "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
-                excerpt:
-                  "Explore the rich bio-active profile of Moringa Oleifera and how incorporating this nutrient-dense tree into your daily rituals cultivates lasting resilience.",
-              },
-              {
-                title:
-                  "Cold-Pressed Neem Oil: Ancient Apothecary for Troubled Skin",
-                slug: "cold-pressed-neem-oil-benefits",
-                category: "Natural Ingredients",
-                readTime: 5,
-                image:
-                  "https://images.unsplash.com/photo-1608248597359-0a6042ef620e?auto=format&fit=crop&w=800&q=80",
-                excerpt:
-                  "How this distinct, nutrient-heavy oil combats microbial imbalances and promotes cellular repair when used with intention.",
-              },
-              {
-                title:
-                  "Evening Tea Rituals: Lemongrass and Ginger for Digestive Calm",
-                slug: "evening-tea-rituals",
-                category: "Healthy Living",
-                readTime: 3,
-                image:
-                  "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-                excerpt:
-                  "Creating a calming transition between the demands of the day and deep nighttime restoration with West African herbal teas.",
-              },
-            ].map((art) => (
-              <Link
-                key={art.slug}
-                href={`/journal/${art.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-light-border bg-cream/30 transition-all hover:border-forest/40 hover:shadow-xs"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-sage/30 relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={art.image}
-                    alt={art.title}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {bestSellers.slice(0, 4).map((product, idx) => {
+              const img = product.images?.[0]?.url || product.imageUrl;
+              const cat =
+                product.productCategories?.[0]?.category?.name ||
+                product.category;
+              const stockVal =
+                product.inventory?.availableQuantity ?? product.stock ?? 10;
+
+              return (
+                <FadeIn key={product.id} delay={idx * 0.06} className="h-full">
+                  <ProductCard
+                    id={product.id}
+                    name={product.name}
+                    slug={product.slug}
+                    categoryName={cat}
+                    basePrice={product.basePrice}
+                    salePrice={product.salePrice}
+                    imageUrl={img}
+                    stock={stockVal}
+                    isAvailable={stockVal > 0}
                   />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-forest">
-                    {art.category}
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-charcoal font-heading group-hover:text-forest transition-colors line-clamp-2">
-                    {art.title}
-                  </h3>
-                  <p className="mt-2 text-xs text-charcoal/70 line-clamp-2 leading-relaxed">
-                    {art.excerpt}
-                  </p>
-                  <div className="mt-auto pt-4 flex items-center justify-between text-xs text-charcoal/50">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {art.readTime} min read
-                    </span>
-                    <span className="font-semibold text-forest">Read →</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </FadeIn>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 08 · Customer Testimonials */}
-      <section className="bg-cream py-20 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-              Authentic Feedback
+      {/* 6. Customer Testimonials */}
+      <section className="bg-white py-20 sm:py-24 border-t border-light-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center max-w-xl mx-auto space-y-2">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+              Community Reflections
             </span>
-            <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading sm:text-4xl">
-              From Our Wellness Community
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal font-heading">
+              Trusted in Daily Rituals
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {[
-              {
-                quote:
-                  "The quality of the moringa powder is exceptional. Deep emerald colour and earthy, fresh taste. I use it every morning before work.",
-                author: "Dr. Funmi Alabi",
-                location: "Victoria Island, Lagos",
-              },
-              {
-                quote:
-                  "Finding pure unadulterated cold-pressed neem oil locally in Nigeria used to be so difficult. Kemcare’s neem oil cleared my scalp issues in two weeks.",
-                author: "Chinedu Okafor",
-                location: "Abuja, FCT",
-              },
-              {
-                quote:
-                  "The whipped calendula shea butter is so gentle on my daughter’s eczema. It melts right into the skin without being sticky. Beautiful packaging as well.",
-                author: "Zainab Mohammed",
-                location: "Kaduna",
-              },
-            ].map((t, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl border border-light-border bg-white p-8 space-y-4 shadow-2xs"
-              >
-                <div className="flex text-amber-500">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-4 w-4 fill-amber-400 text-amber-400"
-                    />
-                  ))}
-                </div>
-                <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed italic">
-                  &ldquo;{t.quote}&rdquo;
-                </p>
-                <div className="border-t border-light-border pt-4">
-                  <p className="text-xs font-bold text-charcoal font-heading">
-                    {t.author}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {PLACEHOLDER_TESTIMONIALS.map((t, idx) => (
+              <FadeIn key={t.author} delay={idx * 0.08}>
+                <div className="flex h-full flex-col justify-between rounded-2xl border border-light-border bg-ivory/60 p-7 space-y-5">
+                  <Quote className="h-5 w-5 text-gold" />
+                  <p className="text-sm leading-relaxed text-charcoal/85">
+                    &ldquo;{t.quote}&rdquo;
                   </p>
-                  <p className="text-[11px] text-muted-grey">{t.location}</p>
+                  <div className="border-t border-light-border pt-4 text-xs">
+                    <span className="font-bold text-charcoal">{t.author}</span>
+                    <span className="text-muted-grey"> &bull; {t.location}</span>
+                  </div>
                 </div>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 09 · Newsletter Section */}
-      <section className="bg-white py-20 border-t border-light-border">
-        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-            Mindful Communication
-          </span>
-          <h2 className="mt-1 text-3xl font-bold text-charcoal font-heading sm:text-4xl">
-            Quiet Notes on Holistic Living
-          </h2>
-          <p className="mt-3 text-xs sm:text-sm text-charcoal/70 leading-relaxed">
-            Receive seasonal botanical reflections, new harvest notifications,
-            and gentle wellness rituals directly in your inbox. No spam, ever.
-          </p>
+      {/* 7. Editorial Blog Section */}
+      <section className="bg-ivory py-20 sm:py-28 border-t border-light-border">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <MaskedTextReveal className="max-w-lg space-y-2.5">
+              <div className="overflow-hidden">
+                <span className="reveal-line block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+                  The Kemcare Journal
+                </span>
+              </div>
+              <div className="overflow-hidden">
+                <h2 className="reveal-line text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal font-heading">
+                  Stay Informed. Live Healthier.
+                </h2>
+              </div>
+              <p className="text-sm text-muted-grey leading-relaxed">
+                Essays on botanical science, traditional Nigerian remedies, and
+                intentional daily rituals.
+              </p>
+            </MaskedTextReveal>
 
-          <form className="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-            <input
-              type="email"
-              required
-              placeholder="Enter your email address"
-              aria-label="Email address for newsletter"
-              className="flex-1 rounded-full border border-light-border bg-cream/40 px-5 py-3 text-xs text-charcoal placeholder:text-muted-grey focus:outline-none focus:ring-2 focus:ring-forest"
-            />
-            <Button type="submit" size="lg" className="rounded-full px-8">
-              Subscribe
-            </Button>
-          </form>
-          <p className="mt-3 text-[11px] text-muted-grey">
-            You can unsubscribe at any time. Read our{" "}
-            <Link href="/privacy-policy" className="underline hover:text-forest">
-              Privacy Policy
+            <Link
+              href="/journal"
+              className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full bg-forest px-6 py-3 text-xs font-semibold text-white transition-all hover:bg-deep-forest shadow-2xs"
+            >
+              <span>Explore Journal</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-            .
-          </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {journalArticles.slice(0, 3).map((article, idx) => {
+              const img =
+                article.featuredImage || BRAND_IMAGES.products.herbalTea;
+              const formattedDate = article.publishedAt
+                ? new Date(article.publishedAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "2-digit",
+                    year: "numeric",
+                  })
+                : "Nov 18, 2026";
+
+              return (
+                <FadeIn key={article.id} delay={idx * 0.07} className="h-full">
+                  <Link
+                    href={`/journal/${article.slug}`}
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-light-border bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-lg hover:shadow-charcoal/5"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-sage/40">
+                      <Image
+                        src={img}
+                        alt={article.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <span className="absolute left-4 bottom-3 rounded-full bg-forest/90 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
+                        {formattedDate}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-6 space-y-4">
+                      <div className="space-y-2">
+                        <h3 className="text-base sm:text-lg font-semibold text-charcoal group-hover:text-forest transition-colors line-clamp-2 font-heading leading-snug">
+                          {article.title}
+                        </h3>
+                        {article.excerpt && (
+                          <p className="text-xs sm:text-sm text-muted-grey line-clamp-2 leading-relaxed">
+                            {article.excerpt}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest">
+                        <span>Read Essay</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </div>
+                    </div>
+                  </Link>
+                </FadeIn>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Newsletter Community Banner */}
+      <section className="bg-ivory pb-20 pt-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <FadeIn className="relative overflow-hidden rounded-3xl bg-forest px-6 py-12 sm:px-14 sm:py-16 shadow-md">
+            <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="flex items-start gap-5 lg:col-span-6">
+                <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-white/10 text-gold">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div className="space-y-2 text-white">
+                  <h2 className="text-2xl sm:text-3xl font-semibold font-heading tracking-tight">
+                    Join Our Wellness Community
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                    Receive seasonal botanical guides, mindful ritual notes, and
+                    early access to small-batch harvests.
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 lg:pl-6">
+                <NewsletterSubscribeForm
+                  source="HOMEPAGE_BANNER"
+                  variant="pill"
+                />
+              </div>
+            </div>
+          </FadeIn>
         </div>
       </section>
     </div>

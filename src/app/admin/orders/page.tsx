@@ -1,12 +1,19 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/permissions";
 import { formatPrice } from "@/lib/utils";
-import { Search, ShoppingCart, Filter, Eye, Truck, MoreHorizontal } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getAdminOrders } from "@/services/order.service";
+import {
+  OrdersTableClient,
+  type AdminOrderRow,
+} from "@/components/admin/OrdersTableClient";
 
 export const instant = false;
 
-const ordersList = [
+const sampleOrders = [
   {
+    id: "ord-1",
     orderNumber: "KEM-104921",
     customer: "Amaka Adeleke",
     email: "customer@example.com",
@@ -20,6 +27,7 @@ const ordersList = [
     date: "30 Nov 2026",
   },
   {
+    id: "ord-2",
     orderNumber: "KEM-104920",
     customer: "Babatunde Fashola",
     email: "babatunde@example.com",
@@ -33,6 +41,7 @@ const ordersList = [
     date: "29 Nov 2026",
   },
   {
+    id: "ord-3",
     orderNumber: "KEM-104919",
     customer: "Ngozi Okonjo",
     email: "ngozi@example.com",
@@ -46,6 +55,7 @@ const ordersList = [
     date: "29 Nov 2026",
   },
   {
+    id: "ord-4",
     orderNumber: "KEM-104918",
     customer: "Ibrahim Shehu",
     email: "ibrahim@example.com",
@@ -63,6 +73,41 @@ const ordersList = [
 export default async function AdminOrdersPage() {
   await requireAdmin();
 
+  let liveOrders: any[] = [];
+  try {
+    const raw = await getAdminOrders();
+    if (raw && raw.length > 0) {
+      liveOrders = raw.map((o) => {
+        const addr = o.shippingAddress as Record<string, string> | null;
+        const destination = addr ? `${addr.city || ""}, ${addr.state || ""}` : "Nigeria";
+        return {
+          id: o.id,
+          orderNumber: o.orderNumber,
+          customer: o.customerName,
+          email: o.customerEmail,
+          destination,
+          itemsSummary: `Order Total: ${formatPrice(o.totalAmount)}`,
+          total: o.totalAmount,
+          gateway: "PAYSTACK",
+          paymentStatus: o.paymentStatus,
+          fulfilmentStatus: o.fulfilmentStatus,
+          tracking: o.trackingNumber,
+          date: o.placedAt
+            ? new Date(o.placedAt).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "Recent",
+        };
+      });
+    }
+  } catch (err) {
+    console.error("Failed to query live orders:", err);
+  }
+
+  const displayOrders = liveOrders.length > 0 ? liveOrders : sampleOrders;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -72,7 +117,7 @@ export default async function AdminOrdersPage() {
             Sales & Orders
           </span>
           <h1 className="mt-1 text-2xl font-bold text-charcoal font-heading">
-            Customer Orders ({ordersList.length})
+            Customer Orders ({displayOrders.length})
           </h1>
           <p className="text-xs text-muted-grey">
             View customer purchases, payment verification snapshots, and manage delivery dispatches.
@@ -80,108 +125,16 @@ export default async function AdminOrdersPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
-            Export CSV
-          </Button>
+          <a href="/api/admin/reports/orders" download className="inline-flex">
+            <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
+          </a>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-light-border bg-white p-4 shadow-2xs">
-        <div className="relative flex-1 sm:max-w-xs">
-          <input
-            type="text"
-            placeholder="Search order #, customer, city..."
-            className="w-full rounded-full border border-light-border bg-cream/40 pl-9 pr-4 py-2 text-xs text-charcoal placeholder:text-muted-grey focus:outline-none focus:ring-2 focus:ring-forest"
-          />
-          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-grey" />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <select className="rounded-full border border-light-border bg-cream/40 px-3.5 py-1.5 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest">
-            <option value="">All Payment Statuses</option>
-            <option value="PAID">Paid</option>
-            <option value="PENDING">Pending</option>
-            <option value="REFUNDED">Refunded</option>
-          </select>
-
-          <select className="rounded-full border border-light-border bg-cream/40 px-3.5 py-1.5 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest">
-            <option value="">All Fulfilment</option>
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="PROCESSING">Processing</option>
-            <option value="READY_TO_SHIP">Ready for Dispatch</option>
-            <option value="SHIPPED">Shipped</option>
-            <option value="DELIVERED">Delivered</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Orders Table */}
-      <div className="rounded-2xl border border-light-border bg-white shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-light-border bg-cream/50 text-muted-grey">
-              <tr>
-                <th className="py-3.5 px-6 font-semibold">Order</th>
-                <th className="py-3.5 px-4 font-semibold">Customer</th>
-                <th className="py-3.5 px-6 font-semibold">Items Snapshot</th>
-                <th className="py-3.5 px-4 font-semibold text-right">Total</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Payment</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Fulfilment</th>
-                <th className="py-3.5 px-6 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-border">
-              {ordersList.map((order) => (
-                <tr key={order.orderNumber} className="hover:bg-cream/40 transition-colors">
-                  <td className="py-3.5 px-6">
-                    <p className="font-mono font-bold text-forest">
-                      {order.orderNumber}
-                    </p>
-                    <p className="text-[10px] text-muted-grey">{order.date}</p>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <p className="font-bold text-charcoal font-heading">
-                      {order.customer}
-                    </p>
-                    <p className="text-[10px] text-muted-grey truncate max-w-xs">
-                      {order.destination}
-                    </p>
-                  </td>
-                  <td className="py-3.5 px-6 text-charcoal max-w-xs truncate">
-                    {order.itemsSummary}
-                  </td>
-                  <td className="py-3.5 px-4 text-right font-bold text-charcoal">
-                    {formatPrice(order.total)}
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                      {order.paymentStatus}
-                    </span>
-                    <span className="block text-[9px] text-muted-grey mt-0.5">
-                      {order.gateway}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="rounded-full bg-sage px-2.5 py-0.5 text-[10px] font-bold text-deep-forest">
-                      {order.fulfilmentStatus}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-6 text-right">
-                    <button
-                      type="button"
-                      className="rounded-lg p-1.5 text-muted-grey hover:bg-cream hover:text-charcoal"
-                      title="View order details"
-                    >
-                      <Eye className="h-4 w-4" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <OrdersTableClient orders={displayOrders as AdminOrderRow[]} />
     </div>
   );
 }

@@ -1,12 +1,31 @@
 import { requireAuth } from "@/lib/permissions";
 import Link from "next/link";
-import { Package, MapPin, Heart, Shield, ArrowRight, Truck, CheckCircle2 } from "lucide-react";
+import { Package, MapPin, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getOrdersByUserId } from "@/repositories/order.repository";
+import { getCustomerProfileByUserId } from "@/repositories/customer.repository";
+import { formatPrice } from "@/lib/utils";
 
 export const instant = false;
 
 export default async function CustomerAccountPage() {
   const user = await requireAuth("/account");
+
+  let userOrders: Awaited<ReturnType<typeof getOrdersByUserId>> = [];
+  let savedAddressCount = 0;
+
+  try {
+    const [ordersRes, profileRes] = await Promise.all([
+      getOrdersByUserId(user.id),
+      getCustomerProfileByUserId(user.id),
+    ]);
+    userOrders = ordersRes ?? [];
+    savedAddressCount = profileRes?.addresses?.length ?? 0;
+  } catch (err) {
+    console.error("Failed to load account overview:", err);
+  }
+
+  const recentOrders = userOrders.slice(0, 3);
 
   return (
     <div className="space-y-8">
@@ -16,16 +35,26 @@ export default async function CustomerAccountPage() {
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-grey">
             Total Orders
           </span>
-          <p className="text-3xl font-bold text-charcoal font-heading">0</p>
-          <p className="text-[11px] text-muted-grey">Completed purchases</p>
+          <p className="text-3xl font-bold text-charcoal font-heading">
+            {userOrders.length}
+          </p>
+          <p className="text-[11px] text-muted-grey">
+            {userOrders.length === 1 ? "Order placed" : "Orders placed"}
+          </p>
         </div>
 
         <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-grey">
             Saved Addresses
           </span>
-          <p className="text-3xl font-bold text-charcoal font-heading">1</p>
-          <p className="text-[11px] text-muted-grey">Primary Lagos address</p>
+          <p className="text-3xl font-bold text-charcoal font-heading">
+            {savedAddressCount}
+          </p>
+          <p className="text-[11px] text-muted-grey">
+            {savedAddressCount === 0
+              ? "No saved delivery addresses"
+              : "Delivery locations on file"}
+          </p>
         </div>
 
         <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-1">
@@ -61,21 +90,56 @@ export default async function CustomerAccountPage() {
           </Link>
         </div>
 
-        <div className="flex flex-col items-center justify-center py-10 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-forest mb-3">
-            <Package className="h-6 w-6" />
+        {recentOrders.length > 0 ? (
+          <div className="space-y-3">
+            {recentOrders.map((order) => (
+              <div
+                key={order.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-light-border bg-cream/30 p-4 text-xs"
+              >
+                <div>
+                  <span className="font-mono font-bold text-forest">
+                    {order.orderNumber}
+                  </span>
+                  <p className="text-[11px] text-muted-grey">
+                    {new Date(order.placedAt).toLocaleDateString("en-NG", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                    {order.paymentStatus}
+                  </span>
+                  <span className="rounded-full bg-sage px-2.5 py-0.5 text-[10px] font-bold text-deep-forest">
+                    {order.fulfilmentStatus}
+                  </span>
+                  <span className="font-bold text-charcoal">
+                    {formatPrice(order.totalAmount)}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
-          <h3 className="text-sm font-bold text-charcoal font-heading">
-            No orders placed yet
-          </h3>
-          <p className="mt-1 max-w-sm text-xs text-muted-grey">
-            When you complete purchases, your order numbers, live status, and
-            tracking updates will display here.
-          </p>
-          <Link href="/shop" className="mt-5">
-            <Button size="sm">Explore Our Botanicals</Button>
-          </Link>
-        </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage text-forest mb-3">
+              <Package className="h-6 w-6" />
+            </div>
+            <h3 className="text-sm font-bold text-charcoal font-heading">
+              No orders placed yet
+            </h3>
+            <p className="mt-1 max-w-sm text-xs text-muted-grey">
+              When you complete purchases, your order numbers, live status, and
+              tracking updates will display here.
+            </p>
+            <Link href="/shop" className="mt-5">
+              <Button size="sm">Explore Our Botanicals</Button>
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Quick Navigation Cards */}

@@ -1,12 +1,11 @@
 import { requireAuth } from "@/lib/permissions";
-import { Shield, KeyRound, Smartphone } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Shield, KeyRound } from "lucide-react";
+import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 
 export const instant = false;
 
 export default async function CustomerSecurityPage() {
-  const user = await requireAuth("/account/security");
+  await requireAuth("/account/security");
 
   return (
     <div className="space-y-6">
@@ -29,40 +28,7 @@ export default async function CustomerSecurityPage() {
             </h3>
           </div>
 
-          <form className="space-y-4 pt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase text-charcoal/70">
-                Current Password
-              </label>
-              <Input type="password" placeholder="••••••••" required />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase text-charcoal/70">
-                New Password
-              </label>
-              <Input
-                type="password"
-                placeholder="At least 8 characters"
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold uppercase text-charcoal/70">
-                Confirm New Password
-              </label>
-              <Input
-                type="password"
-                placeholder="Confirm password"
-                required
-              />
-            </div>
-
-            <Button type="submit" size="sm" className="mt-2">
-              Update Password
-            </Button>
-          </form>
+          <ChangePasswordForm />
         </div>
 
         {/* Account Information & 2FA Info */}

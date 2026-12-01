@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart/CartContext";
 import { Button } from "@/components/ui/button";
@@ -148,24 +149,52 @@ export function ProductPurchaseSection({
           </button>
         </div>
 
-        <Button
-          size="lg"
-          onClick={handleAddToCart}
-          disabled={stock <= 0}
-          className="flex-1 gap-2"
+        <motion.div
+          className="flex-1"
+          whileTap={stock <= 0 ? undefined : { scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 500, damping: 25 }}
         >
-          {added ? (
-            <>
-              <Check className="h-4 w-4" />
-              Added to Cart
-            </>
-          ) : (
-            <>
-              <ShoppingBag className="h-4 w-4" />
-              Add to Cart
-            </>
-          )}
-        </Button>
+          <Button
+            size="lg"
+            onClick={handleAddToCart}
+            disabled={stock <= 0}
+            className="w-full gap-2 overflow-hidden"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {added ? (
+                <motion.span
+                  key="added"
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -12, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <motion.span
+                    initial={{ scale: 0.4 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 550, damping: 18 }}
+                  >
+                    <Check className="h-4 w-4" />
+                  </motion.span>
+                  <span>Added to Cart</span>
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="add"
+                  initial={{ y: -12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 12, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="inline-flex items-center gap-2"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>Add to Cart</span>
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </Button>
+        </motion.div>
       </div>
 
       {/* Trust & Guarantee Notes */}

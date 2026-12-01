@@ -7,6 +7,7 @@ export interface CartItem {
   variantId?: string | null;
   name: string;
   slug: string;
+  sku?: string;
   price: number; // minor units (Kobo)
   imageUrl?: string;
   quantity: number;

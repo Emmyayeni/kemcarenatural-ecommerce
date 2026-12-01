@@ -1,0 +1,480 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Save, Sparkles, Upload, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { createProduct, CreateProductInput } from "@/services/product.service";
+
+interface CategoryOption {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export function ProductForm({
+  categories = [],
+}: {
+  categories: CategoryOption[];
+}) {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Form State
+  const [name, setName] = useState("");
+  const [sku, setSku] = useState("");
+  const [categoryId, setCategoryId] = useState(categories[0]?.id || "");
+  const [shortDescription, setShortDescription] = useState("");
+  const [description, setDescription] = useState("");
+  const [ingredients, setIngredients] = useState("");
+  const [directions, setDirections] = useState("");
+  const [benefits, setBenefits] = useState("");
+  const [priceNaira, setPriceNaira] = useState("");
+  const [salePriceNaira, setSalePriceNaira] = useState("");
+  const [costPriceNaira, setCostPriceNaira] = useState("");
+  const [initialStock, setInitialStock] = useState("50");
+  const [lowStockThreshold, setLowStockThreshold] = useState("10");
+  const [imageUrl, setImageUrl] = useState("");
+  const [isPublished, setIsPublished] = useState(true);
+  const [isFeatured, setIsFeatured] = useState(false);
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+
+  // Auto-generate SKU when name changes if SKU is empty
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!sku) {
+      const generated =
+        "KEM-" +
+        val
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "")
+          .slice(0, 6) +
+          "-" +
+          Math.floor(100 + Math.random() * 900);
+      setSku(generated);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const basePriceKobo = Math.round(parseFloat(priceNaira || "0") * 100);
+    if (basePriceKobo <= 0) {
+      setError("Please enter a valid base price in Naira.");
+      return;
+    }
+
+    const salePriceKobo = salePriceNaira
+      ? Math.round(parseFloat(salePriceNaira) * 100)
+      : undefined;
+
+    const costPriceKobo = costPriceNaira
+      ? Math.round(parseFloat(costPriceNaira) * 100)
+      : undefined;
+
+    setIsSubmitting(true);
+
+    try {
+      const payload: CreateProductInput = {
+        name,
+        sku: sku.trim().toUpperCase(),
+        categoryId: categoryId || undefined,
+        shortDescription: shortDescription || undefined,
+        description: description || undefined,
+        ingredients: ingredients || undefined,
+        directions: directions || undefined,
+        benefits: benefits || undefined,
+        basePrice: basePriceKobo,
+        salePrice: salePriceKobo,
+        costPrice: costPriceKobo,
+        initialStock: parseInt(initialStock || "0", 10),
+        lowStockThreshold: parseInt(lowStockThreshold || "5", 10),
+        imageUrl: imageUrl || undefined,
+        isPublished,
+        isFeatured,
+        metaTitle: metaTitle || undefined,
+        metaDescription: metaDescription || undefined,
+      };
+
+      const res = await createProduct(payload);
+
+      if (!res.success) {
+        setError(res.error || "Failed to create product.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      router.push("/admin/products");
+      router.refresh();
+    } catch {
+      setError("An unexpected error occurred while saving.");
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-8 max-w-5xl mx-auto">
+      {/* Top action bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light-border pb-6">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/products"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-light-border bg-white text-charcoal hover:bg-cream/60 transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-charcoal font-heading">
+              New Botanical Product
+            </h1>
+            <p className="text-xs text-muted-grey">
+              Add a new formulation or remedy to the apothecary catalogue.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Link href="/admin/products">
+            <Button variant="outline" size="sm" type="button">
+              Cancel
+            </Button>
+          </Link>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isSubmitting}
+            className="gap-2 shadow-xs"
+          >
+            <Save className="h-3.5 w-3.5" />
+            {isSubmitting ? "Saving Product..." : "Save Product"}
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-700">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Left Column (Main Information) */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Basic Details */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Product Overview
+            </h2>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Product Name <span className="text-red-500">*</span>
+              </label>
+              <Input
+                required
+                placeholder="e.g. Kemcare Pure Moringa Leaf Powder"
+                value={name}
+                onChange={(e) => handleNameChange(e.target.value)}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  SKU Identifier <span className="text-red-500">*</span>
+                </label>
+                <Input
+                  required
+                  placeholder="e.g. KEM-MOR-250G"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                  className="font-mono text-xs uppercase"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  Category
+                </label>
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+                >
+                  <option value="">Select Category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Short Subtitle / Tagline
+              </label>
+              <Input
+                placeholder="e.g. 100% shade-dried organic Moringa Oleifera for daily vitality."
+                value={shortDescription}
+                onChange={(e) => setShortDescription(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Full Description
+              </label>
+              <textarea
+                rows={5}
+                placeholder="Elaborate on botanical origin, harvest method, and holistic uses..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-xl border border-black/15 p-3 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+              />
+            </div>
+          </div>
+
+          {/* Botanical Specifications */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Apothecary & Botanical Specifications
+            </h2>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Botanical Ingredients
+              </label>
+              <textarea
+                rows={3}
+                placeholder="e.g. 100% Organic Shade-Dried Moringa Oleifera Leaves (Northern Nigeria)."
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+                className="w-full rounded-xl border border-black/15 p-3 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  Usage & Ritual Directions
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Mix 1 teaspoon (5g) into warm water or fresh smoothies daily."
+                  value={directions}
+                  onChange={(e) => setDirections(e.target.value)}
+                  className="w-full rounded-xl border border-black/15 p-3 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  Targeted Benefits
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Immune boost, sustained cellular energy, antioxidant defence."
+                  value={benefits}
+                  onChange={(e) => setBenefits(e.target.value)}
+                  className="w-full rounded-xl border border-black/15 p-3 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Media */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Product Imagery
+            </h2>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Primary Image URL
+              </label>
+              <Input
+                placeholder="https://images.unsplash.com/... or /images/products/..."
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+              />
+              <p className="text-[11px] text-muted-grey">
+                Direct image link or local image path in public assets.
+              </p>
+            </div>
+
+            {imageUrl && (
+              <div className="mt-3 flex items-center gap-4 rounded-xl border border-light-border bg-cream/30 p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={imageUrl}
+                  alt="Preview"
+                  className="h-16 w-16 rounded-lg object-cover border border-light-border"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = "none";
+                  }}
+                />
+                <div className="text-xs">
+                  <p className="font-semibold text-charcoal">Image Preview</p>
+                  <p className="text-muted-grey truncate max-w-sm">{imageUrl}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column (Pricing, Inventory, Publishing) */}
+        <div className="space-y-6">
+          {/* Pricing Card */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Pricing (NGN ₦)
+            </h2>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Retail Price (₦) <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-2.5 text-xs text-muted-grey font-bold">
+                  ₦
+                </span>
+                <Input
+                  required
+                  type="number"
+                  min="0"
+                  step="100"
+                  placeholder="8500"
+                  value={priceNaira}
+                  onChange={(e) => setPriceNaira(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Sale Price (₦) (Optional)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-2.5 text-xs text-muted-grey font-bold">
+                  ₦
+                </span>
+                <Input
+                  type="number"
+                  min="0"
+                  step="100"
+                  placeholder="7500"
+                  value={salePriceNaira}
+                  onChange={(e) => setSalePriceNaira(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-light-border pt-3">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Cost Price (₦) (Internal Margin Analytics)
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-2.5 text-xs text-muted-grey font-bold">
+                  ₦
+                </span>
+                <Input
+                  type="number"
+                  min="0"
+                  step="100"
+                  placeholder="3500"
+                  value={costPriceNaira}
+                  onChange={(e) => setCostPriceNaira(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Inventory Card */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Inventory & Warehouse
+            </h2>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Initial Stock Units
+              </label>
+              <Input
+                type="number"
+                min="0"
+                value={initialStock}
+                onChange={(e) => setInitialStock(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Low-Stock Threshold Alert
+              </label>
+              <Input
+                type="number"
+                min="1"
+                value={lowStockThreshold}
+                onChange={(e) => setLowStockThreshold(e.target.value)}
+              />
+              <p className="text-[11px] text-muted-grey">
+                Triggers warning badge when stock drops below this count.
+              </p>
+            </div>
+          </div>
+
+          {/* Publishing & Visibility */}
+          <div className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-4">
+            <h2 className="text-base font-bold text-charcoal font-heading">
+              Visibility & Publishing
+            </h2>
+
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isPublished}
+                onChange={(e) => setIsPublished(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-forest focus:ring-forest"
+              />
+              <div>
+                <p className="text-xs font-semibold text-charcoal">
+                  Publish to Storefront
+                </p>
+                <p className="text-[11px] text-muted-grey">
+                  Product will be immediately visible and purchasable in the shop.
+                </p>
+              </div>
+            </label>
+
+            <label className="flex items-start gap-3 cursor-pointer border-t border-light-border pt-3">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-forest focus:ring-forest"
+              />
+              <div>
+                <p className="text-xs font-semibold text-charcoal">
+                  Feature on Homepage
+                </p>
+                <p className="text-[11px] text-muted-grey">
+                  Displays in the curated Best Sellers section on the home page.
+                </p>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

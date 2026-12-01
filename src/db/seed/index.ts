@@ -143,7 +143,7 @@ async function seed() {
       isFeatured: true,
       stock: 45,
       categorySlug: "herbal-extracts",
-      imageUrl: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
+      imageUrl: "/images/moringa-powder.jpg",
     },
     {
       name: "Vitality Herbal Tea Infusion",
@@ -183,7 +183,7 @@ async function seed() {
       isFeatured: false,
       stock: 35,
       categorySlug: "botanical-oils",
-      imageUrl: "https://images.unsplash.com/photo-1608248597359-0a6042ef620e?auto=format&fit=crop&w=800&q=80",
+      imageUrl: "/images/neem-oil.jpg",
     },
     {
       name: "Restorative African Shea & Calendula Butter",
@@ -203,7 +203,7 @@ async function seed() {
       isFeatured: true,
       stock: 40,
       categorySlug: "body-balms",
-      imageUrl: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80",
+      imageUrl: "/images/shea-balm.jpg",
     },
   ];
 
@@ -291,7 +291,7 @@ Unlike isolated synthetic supplements, natural botanicals work through synergy:
 
 ### How to Enjoy Your Daily Ritual
 We recommend stirring one level teaspoon of Kemcare Pure Moringa Powder into warm water with a touch of fresh lemon juice, or blending it effortlessly into your morning smoothie bowl.`,
-        featuredImage: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1200&q=80",
+        featuredImage: "/images/moringa-powder.jpg",
         authorId: adminUser.id,
         categoryId: articleCat?.id,
         status: "PUBLISHED",

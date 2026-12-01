@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users, customerProfiles } from "@/db/schema";
-import { hashPassword } from "@/lib/auth";
+import { hashPassword, verifyPassword } from "@/lib/auth";
 import { RegisterInput, registerInputSchema } from "@/lib/validations/auth";
 
 export class AuthServiceError extends Error {
@@ -66,4 +66,51 @@ export async function registerCustomer(input: RegisterInput) {
   });
 
   return newUser;
+}
+
+/**
+ * Updates an authenticated user's password after verifying the current password.
+ */
+export async function changeUserPassword(params: {
+  userId: string;
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}) {
+  if (!params.currentPassword || !params.newPassword) {
+    throw new AuthServiceError("All password fields are required.", "VALIDATION_ERROR");
+  }
+  if (params.newPassword.length < 8) {
+    throw new AuthServiceError(
+      "New password must be at least 8 characters long.",
+      "VALIDATION_ERROR"
+    );
+  }
+  if (params.newPassword !== params.confirmPassword) {
+    throw new AuthServiceError(
+      "New password and confirmation do not match.",
+      "VALIDATION_ERROR"
+    );
+  }
+
+  const [user] = await db
+    .select({ id: users.id, passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, params.userId))
+    .limit(1);
+
+  if (!user || !user.passwordHash) {
+    throw new AuthServiceError("Account password cannot be updated.", "NOT_FOUND");
+  }
+
+  const valid = await verifyPassword(params.currentPassword, user.passwordHash);
+  if (!valid) {
+    throw new AuthServiceError("Current password is incorrect.", "INVALID_PASSWORD");
+  }
+
+  const newHash = await hashPassword(params.newPassword);
+  await db
+    .update(users)
+    .set({ passwordHash: newHash, updatedAt: new Date() })
+    .where(eq(users.id, params.userId));
 }

@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProductBySlug } from "@/repositories/product.repository";
 import { ProductPurchaseSection } from "@/components/product/ProductPurchaseSection";
+import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
+import { getProductReviews } from "@/services/review.service";
+import { getCurrentUser } from "@/lib/permissions";
 import { Leaf, Star, ShieldCheck, ArrowLeft } from "lucide-react";
 
 export const instant = false;
@@ -41,7 +44,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         salePrice: 750000,
         images: [
           {
-            url: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=80",
+            url: "/images/moringa-powder.jpg",
           },
         ],
         inventory: { availableQuantity: 45 },
@@ -54,10 +57,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   const primaryImage =
     product.images?.[0]?.url ||
-    "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=1000&q=80";
+    "/images/moringa-powder.jpg";
   const stock = product.inventory?.availableQuantity ?? 10;
   const categoryName =
     product.productCategories?.[0]?.category?.name || "Natural Wellness";
+
+  const [reviews, currentUser] = await Promise.all([
+    getProductReviews(product.id),
+    getCurrentUser(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -171,46 +179,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       </div>
 
       {/* Verified Reviews Section */}
-      <section className="mt-16 rounded-2xl bg-white border border-black/8 p-8 sm:p-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/8 pb-6">
-          <div>
-            <h2 className="text-2xl font-bold text-charcoal font-heading">
-              Verified Customer Experiences
-            </h2>
-            <p className="text-xs text-charcoal/60 mt-1">
-              Only authenticated purchases are eligible to share feedback.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-sage px-3 py-1 text-xs font-medium text-deep-green">
-            <ShieldCheck className="h-4 w-4" />
-            <span>Verified Purchase Protocol</span>
-          </div>
-        </div>
-
-        <div className="mt-8 space-y-6">
-          <div className="border-b border-black/5 pb-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold text-charcoal">
-                  Tolani Bakare
-                </p>
-                <div className="flex text-amber-500 mt-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                    />
-                  ))}
-                </div>
-              </div>
-              <span className="text-xs text-charcoal/45">Lagos, Nigeria</span>
-            </div>
-            <p className="mt-3 text-sm text-charcoal/75 leading-relaxed">
-              &quot;The freshness is immediately noticeable. I add this powder to my morning smoothies and have felt a steady, natural sense of energy throughout my workday.&quot;
-            </p>
-          </div>
-        </div>
-      </section>
+      <div className="mt-16">
+        <ProductReviewsSection
+          productId={product.id}
+          productSlug={product.slug}
+          initialReviews={reviews}
+          isLoggedIn={!!currentUser}
+        />
+      </div>
     </div>
   );
 }

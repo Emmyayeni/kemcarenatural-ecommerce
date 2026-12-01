@@ -7,7 +7,8 @@ import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createOrder } from "@/services/order.service";
-import { ShieldCheck, Truck, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { validateCoupon } from "@/services/promotion.service";
+import { ShieldCheck, Truck, ArrowLeft, CheckCircle2, Tag, X } from "lucide-react";
 
 const NIGERIAN_STATES = [
   "Lagos",
@@ -45,12 +46,61 @@ export default function CheckoutPage() {
   const [streetAddress, setStreetAddress] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
 
+  // Coupon state
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountAmountKobo: number;
+  } | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+
   // Delivery calculation based on state (Decision 2)
   const isLagos = selectedState === "Lagos";
   const baseDelivery = isLagos ? 250000 : 450000; // ₦2,500 vs ₦4,500
   const freeThreshold = 3500000; // ₦35,000
   const deliveryFee = subtotal >= freeThreshold ? 0 : baseDelivery;
-  const finalTotal = subtotal + deliveryFee;
+  const discountAmount = appliedCoupon?.discountAmountKobo ?? 0;
+  const finalTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
+
+  const handleApplyCoupon = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!couponCode.trim()) return;
+    setIsApplyingCoupon(true);
+    setCouponFeedback(null);
+
+    try {
+      const res = await validateCoupon(couponCode, subtotal);
+      if (res.valid && res.discountAmountKobo) {
+        setAppliedCoupon({
+          code: res.code!,
+          discountAmountKobo: res.discountAmountKobo,
+        });
+        setCouponFeedback({ success: true, message: res.message! });
+      } else {
+        setCouponFeedback({
+          success: false,
+          message: res.message || "Invalid coupon code.",
+        });
+      }
+    } catch {
+      setCouponFeedback({
+        success: false,
+        message: "Failed to validate coupon code.",
+      });
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponFeedback(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -67,6 +117,8 @@ export default function CheckoutPage() {
         state: selectedState,
         deliveryFee,
         subtotal,
+        discountAmount,
+        couponCode: appliedCoupon?.code,
         totalAmount: finalTotal,
         paymentGateway,
         customerNotes: customerNotes || undefined,
@@ -377,6 +429,54 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
+              {/* Coupon / Promo Code Field */}
+              <div className="border-t border-black/10 pt-4 space-y-2">
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Tag className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-grey" />
+                    <Input
+                      placeholder="Promo Code (e.g. WELLNESS10)"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      className="pl-8 text-xs font-mono uppercase"
+                      disabled={!!appliedCoupon || isApplyingCoupon}
+                    />
+                  </div>
+                  {appliedCoupon ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemoveCoupon}
+                      className="text-xs text-red-600 hover:text-red-700"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleApplyCoupon}
+                      disabled={isApplyingCoupon || !couponCode.trim()}
+                      className="text-xs"
+                    >
+                      {isApplyingCoupon ? "..." : "Apply"}
+                    </Button>
+                  )}
+                </div>
+
+                {couponFeedback && (
+                  <p
+                    className={`text-[11px] font-medium ${
+                      couponFeedback.success ? "text-forest" : "text-red-600"
+                    }`}
+                  >
+                    {couponFeedback.message}
+                  </p>
+                )}
+              </div>
+
               <div className="space-y-3 border-t border-black/10 pt-4 text-xs text-charcoal/75">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -384,6 +484,17 @@ export default function CheckoutPage() {
                     {formatPrice(subtotal)}
                   </span>
                 </div>
+
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-forest font-semibold">
+                    <span className="flex items-center gap-1">
+                      <Tag className="h-3 w-3" />
+                      Discount ({appliedCoupon?.code})
+                    </span>
+                    <span>-{formatPrice(discountAmount)}</span>
+                  </div>
+                )}
+
                 <div className="flex justify-between items-center">
                   <span className="flex items-center gap-1">
                     <Truck className="h-3.5 w-3.5 text-forest" />

@@ -1,11 +1,14 @@
 import { requireAdmin } from "@/lib/permissions";
 import { formatPrice } from "@/lib/utils";
-import { Users, Search, Mail, Phone, MoreHorizontal } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { db } from "@/db";
+import { users, orders } from "@/db/schema";
+import { eq, desc } from "drizzle-orm";
 
 export const instant = false;
 
-const customers = [
+const sampleCustomers = [
   {
     name: "Amaka Adeleke",
     email: "customer@example.com",
@@ -24,28 +27,79 @@ const customers = [
     lastOrder: "Yesterday",
     status: "ACTIVE",
   },
-  {
-    name: "Ngozi Okonjo",
-    email: "ngozi@example.com",
-    phone: "+234 803 444 5566",
-    ordersCount: 4,
-    totalSpent: 5800000,
-    lastOrder: "29 Nov 2026",
-    status: "ACTIVE",
-  },
-  {
-    name: "Ibrahim Shehu",
-    email: "ibrahim@example.com",
-    phone: "+234 805 777 8899",
-    ordersCount: 1,
-    totalSpent: 1400000,
-    lastOrder: "28 Nov 2026",
-    status: "ACTIVE",
-  },
 ];
 
 export default async function AdminCustomersPage() {
   await requireAdmin();
+
+  let liveCustomers: typeof sampleCustomers = [];
+
+  try {
+    const [customerRows, orderRows] = await Promise.all([
+      db
+        .select()
+        .from(users)
+        .where(eq(users.role, "CUSTOMER"))
+        .orderBy(desc(users.createdAt))
+        .limit(100),
+      db
+        .select({
+          userId: orders.userId,
+          customerEmail: orders.customerEmail,
+          totalAmount: orders.totalAmount,
+          placedAt: orders.placedAt,
+        })
+        .from(orders),
+    ]);
+
+    const statsByEmail = new Map<
+      string,
+      { count: number; total: number; lastDate: Date | null }
+    >();
+
+    for (const o of orderRows) {
+      const key = o.customerEmail.toLowerCase();
+      const prev = statsByEmail.get(key) ?? {
+        count: 0,
+        total: 0,
+        lastDate: null,
+      };
+      const placed = o.placedAt ? new Date(o.placedAt) : null;
+      const latest =
+        placed && (!prev.lastDate || placed > prev.lastDate)
+          ? placed
+          : prev.lastDate;
+      statsByEmail.set(key, {
+        count: prev.count + 1,
+        total: prev.total + o.totalAmount,
+        lastDate: latest,
+      });
+    }
+
+    liveCustomers = customerRows.map((u) => {
+      const st = statsByEmail.get(u.email.toLowerCase());
+      return {
+        name: u.name || "Customer",
+        email: u.email,
+        phone: u.phone || "—",
+        ordersCount: st?.count ?? 0,
+        totalSpent: st?.total ?? 0,
+        lastOrder: st?.lastDate
+          ? st.lastDate.toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "No orders yet",
+        status: u.status,
+      };
+    });
+  } catch (err) {
+    console.error("Failed to load live customers:", err);
+  }
+
+  const displayCustomers =
+    liveCustomers.length > 0 ? liveCustomers : sampleCustomers;
 
   return (
     <div className="space-y-6">
@@ -55,16 +109,19 @@ export default async function AdminCustomersPage() {
             Customer Relationship
           </span>
           <h1 className="mt-1 text-2xl font-bold text-charcoal font-heading">
-            Registered Customers ({customers.length})
+            Registered Customers ({displayCustomers.length})
           </h1>
           <p className="text-xs text-muted-grey">
             View customer purchase history, verified spend, and contact records.
           </p>
         </div>
 
-        <Button variant="outline" size="sm" className="shadow-2xs">
-          Export Customer List
-        </Button>
+        <a href="/api/admin/reports/customers" download className="inline-flex">
+          <Button variant="outline" size="sm" className="gap-1.5 shadow-2xs">
+            <Download className="h-3.5 w-3.5" />
+            Export Customer List
+          </Button>
+        </a>
       </div>
 
       <div className="rounded-2xl border border-light-border bg-white shadow-2xs overflow-hidden">
@@ -77,20 +134,17 @@ export default async function AdminCustomersPage() {
                 <th className="py-3.5 px-4 font-semibold text-center">Orders</th>
                 <th className="py-3.5 px-4 font-semibold text-right">Lifetime Spend</th>
                 <th className="py-3.5 px-4 font-semibold text-center">Last Purchase</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Status</th>
-                <th className="py-3.5 px-6 font-semibold text-right">Actions</th>
+                <th className="py-3.5 px-6 font-semibold text-center">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-border">
-              {customers.map((c) => (
+              {displayCustomers.map((c) => (
                 <tr key={c.email} className="hover:bg-cream/40 transition-colors">
                   <td className="py-3.5 px-6">
                     <p className="font-bold text-charcoal font-heading">{c.name}</p>
                     <p className="text-[10px] text-muted-grey">{c.email}</p>
                   </td>
-                  <td className="py-3.5 px-4 text-muted-grey">
-                    {c.phone}
-                  </td>
+                  <td className="py-3.5 px-4 text-muted-grey">{c.phone}</td>
                   <td className="py-3.5 px-4 text-center font-bold text-charcoal">
                     {c.ordersCount}
                   </td>
@@ -100,18 +154,16 @@ export default async function AdminCustomersPage() {
                   <td className="py-3.5 px-4 text-center text-muted-grey">
                     {c.lastOrder}
                   </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <td className="py-3.5 px-6 text-center">
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        c.status === "ACTIVE"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
                       {c.status}
                     </span>
-                  </td>
-                  <td className="py-3.5 px-6 text-right">
-                    <button
-                      type="button"
-                      className="rounded-lg p-1 text-muted-grey hover:bg-cream hover:text-charcoal"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </button>
                   </td>
                 </tr>
               ))}

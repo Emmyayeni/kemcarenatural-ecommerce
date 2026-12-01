@@ -1,8 +1,12 @@
 "use server";
 
-import { signIn, signOut } from "@/lib/auth";
+import { signIn, signOut, auth } from "@/lib/auth";
 import { AuthError } from "next-auth";
-import { registerCustomer, AuthServiceError } from "@/services/auth.service";
+import {
+  registerCustomer,
+  changeUserPassword,
+  AuthServiceError,
+} from "@/services/auth.service";
 import { redirect } from "next/navigation";
 
 export async function loginAction(
@@ -75,4 +79,33 @@ export async function registerAction(
 
 export async function logoutAction() {
   await signOut({ redirectTo: "/" });
+}
+
+export async function changePasswordAction(
+  _prevState: { error?: string; success?: string } | null,
+  formData: FormData
+): Promise<{ error?: string; success?: string }> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "You must be signed in to change your password." };
+  }
+
+  const currentPassword = (formData.get("currentPassword") as string) || "";
+  const newPassword = (formData.get("newPassword") as string) || "";
+  const confirmPassword = (formData.get("confirmPassword") as string) || "";
+
+  try {
+    await changeUserPassword({
+      userId: session.user.id,
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+    return { success: "Your password has been updated successfully." };
+  } catch (error) {
+    if (error instanceof AuthServiceError) {
+      return { error: error.message };
+    }
+    return { error: "Failed to update password. Please try again." };
+  }
 }

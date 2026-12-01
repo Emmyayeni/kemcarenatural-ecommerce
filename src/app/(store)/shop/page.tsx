@@ -36,21 +36,19 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   }
 
   // Graceful fallback for initial zero-database state
-  if (productsList.length === 0 && !searchQuery && !activeCategory) {
-    productsList = [
+  if (productsList.length === 0) {
+    const fallbackProducts = [
       {
         id: "prod-1",
         name: "Kemcare Pure Moringa Leaf Powder",
         slug: "kemcare-pure-moringa-leaf-powder",
         basePrice: 850000,
         salePrice: 750000,
-        images: [
-          {
-            url: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
+        images: [{ url: "/images/moringa-powder.jpg" }],
         inventory: { availableQuantity: 45 },
-        productCategories: [{ category: { name: "Herbal Extracts" } }],
+        productCategories: [
+          { category: { name: "Herbal Extracts", slug: "herbal-extracts" } },
+        ],
       },
       {
         id: "prod-2",
@@ -64,7 +62,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           },
         ],
         inventory: { availableQuantity: 60 },
-        productCategories: [{ category: { name: "Natural Teas" } }],
+        productCategories: [
+          { category: { name: "Natural Teas", slug: "natural-teas" } },
+        ],
       },
       {
         id: "prod-3",
@@ -72,13 +72,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         slug: "organic-cold-pressed-neem-oil",
         basePrice: 520000,
         salePrice: null,
-        images: [
-          {
-            url: "https://images.unsplash.com/photo-1608248597359-0a6042ef620e?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
+        images: [{ url: "/images/neem-oil.jpg" }],
         inventory: { availableQuantity: 35 },
-        productCategories: [{ category: { name: "Botanical Oils" } }],
+        productCategories: [
+          { category: { name: "Botanical Oils", slug: "botanical-oils" } },
+        ],
       },
       {
         id: "prod-4",
@@ -86,15 +84,28 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         slug: "restorative-african-shea-calendula-butter",
         basePrice: 780000,
         salePrice: null,
-        images: [
-          {
-            url: "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
+        images: [{ url: "/images/shea-balm.jpg" }],
         inventory: { availableQuantity: 40 },
-        productCategories: [{ category: { name: "Body & Balms" } }],
+        productCategories: [
+          { category: { name: "Body & Balms", slug: "body-balms" } },
+        ],
       },
     ];
+
+    productsList = fallbackProducts.filter((p) => {
+      if (activeCategory) {
+        const catSlug = p.productCategories?.[0]?.category?.slug;
+        if (catSlug !== activeCategory) return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase().trim();
+        const catName = p.productCategories?.[0]?.category?.name?.toLowerCase() || "";
+        if (!p.name.toLowerCase().includes(q) && !catName.includes(q)) {
+          return false;
+        }
+      }
+      return true;
+    });
   }
 
   // Client sorting
@@ -235,7 +246,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             const primaryImg =
               product.imageUrl ||
               product.images?.[0]?.url ||
-              "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80";
+              "/images/moringa-powder.jpg";
             const categoryName =
               product.category ||
               product.productCategories?.[0]?.category?.name ||

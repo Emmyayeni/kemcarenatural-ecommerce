@@ -1,0 +1,207 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, Search, X } from "lucide-react";
+
+const shopCategories = [
+  { label: "All Products", href: "/shop" },
+  { label: "Herbal Teas & Infusions", href: "/shop?category=natural-teas" },
+  { label: "Herbal Extracts & Powders", href: "/shop?category=herbal-extracts" },
+  { label: "Pure Botanical Oils", href: "/shop?category=botanical-oils" },
+  { label: "Body Butters & Balms", href: "/shop?category=body-balms" },
+];
+
+export function NavbarLinks() {
+  const pathname = usePathname();
+  const [shopOpen, setShopOpen] = useState(false);
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
+
+  return (
+    <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-charcoal/80">
+      <Link
+        href="/"
+        className={`relative py-1 transition-colors hover:text-forest ${
+          isActive("/") ? "text-forest font-semibold" : ""
+        }`}
+      >
+        Home
+        {isActive("/") && (
+          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
+        )}
+      </Link>
+
+      {/* Shop Dropdown */}
+      <div
+        className="relative"
+        onMouseEnter={() => setShopOpen(true)}
+        onMouseLeave={() => setShopOpen(false)}
+      >
+        <Link
+          href="/shop"
+          className={`relative flex items-center gap-1 py-1 transition-colors hover:text-forest ${
+            isActive("/shop") || isActive("/product")
+              ? "text-forest font-semibold"
+              : ""
+          }`}
+        >
+          <span>Shop</span>
+          <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+          {(isActive("/shop") || isActive("/product")) && (
+            <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
+          )}
+        </Link>
+
+        <AnimatePresence>
+          {shopOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="absolute left-0 top-full pt-2.5 w-60 z-50"
+            >
+              <div className="rounded-2xl border border-light-border bg-white p-2 shadow-xl shadow-charcoal/5">
+                {shopCategories.map((cat) => (
+                  <Link
+                    key={cat.href}
+                    href={cat.href}
+                    onClick={() => setShopOpen(false)}
+                    className="block rounded-xl px-3.5 py-2.5 text-xs font-medium text-charcoal/85 hover:bg-sage/70 hover:text-forest transition-colors"
+                  >
+                    {cat.label}
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <Link
+        href="/about"
+        className={`relative py-1 transition-colors hover:text-forest ${
+          isActive("/about") ? "text-forest font-semibold" : ""
+        }`}
+      >
+        About
+        {isActive("/about") && (
+          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
+        )}
+      </Link>
+
+      <Link
+        href="/journal"
+        className={`relative py-1 transition-colors hover:text-forest ${
+          isActive("/journal") ? "text-forest font-semibold" : ""
+        }`}
+      >
+        Blog
+        {isActive("/journal") && (
+          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
+        )}
+      </Link>
+
+      <Link
+        href="/contact"
+        className={`relative py-1 transition-colors hover:text-forest ${
+          isActive("/contact") ? "text-forest font-semibold" : ""
+        }`}
+      >
+        Contact
+        {isActive("/contact") && (
+          <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
+        )}
+      </Link>
+    </nav>
+  );
+}
+
+export function NavbarSearchButton() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setOpen(false);
+    router.push(`/shop?search=${encodeURIComponent(query.trim())}`);
+    setQuery("");
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Search products"
+        className="flex h-9 w-9 items-center justify-center rounded-full text-charcoal hover:bg-sage/60 hover:text-forest transition-colors"
+      >
+        <Search className="h-[18px] w-[18px] stroke-[1.75]" />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-charcoal/35 backdrop-blur-xs pt-24 px-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.18 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-2xl border border-light-border bg-white p-4 shadow-2xl"
+            >
+              <form onSubmit={handleSubmit} className="flex items-center gap-2">
+                <Search className="h-4 w-4 text-muted-grey shrink-0 ml-2" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search herbal teas, moringa, neem oil, shea butter..."
+                  className="flex-1 bg-transparent py-2 text-sm text-charcoal placeholder:text-muted-grey focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="rounded-full bg-forest px-4 py-1.5 text-xs font-semibold text-white hover:bg-deep-forest transition-colors"
+                >
+                  Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close search"
+                  className="rounded-full p-1.5 text-muted-grey hover:bg-ivory"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
