@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Tags, MoreHorizontal, X, Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plus, Trash2, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createCategory } from "@/services/product.service";
+import { createCategory, deleteCategory } from "@/services/product.service";
 
 interface CategoryItem {
   id: string;
@@ -19,12 +20,30 @@ export function CategoryManager({
 }: {
   initialCategories: CategoryItem[];
 }) {
+  const router = useRouter();
   const [categories, setCategories] = useState(initialCategories);
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const handleDelete = async (cat: CategoryItem) => {
+    if (!window.confirm(`Delete category "${cat.name}"?`)) return;
+    setDeletingId(cat.id);
+    try {
+      const res = await deleteCategory(cat.id);
+      if (res.success) {
+        setCategories((prev) => prev.filter((c) => c.id !== cat.id));
+        router.refresh();
+      } else if (res.error) {
+        alert(res.error);
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,39 +123,54 @@ export function CategoryManager({
                 <th className="py-3.5 px-6 font-semibold">Category Name</th>
                 <th className="py-3.5 px-4 font-semibold">Slug</th>
                 <th className="py-3.5 px-6 font-semibold">Description</th>
+                <th className="py-3.5 px-4 font-semibold text-center">Products</th>
                 <th className="py-3.5 px-4 font-semibold text-center">Status</th>
                 <th className="py-3.5 px-6 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-light-border">
-              {categories.map((cat) => (
-                <tr key={cat.slug} className="hover:bg-cream/40 transition-colors">
-                  <td className="py-3.5 px-6">
-                    <p className="font-bold text-charcoal font-heading">
-                      {cat.name}
-                    </p>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-muted-grey">
-                    {cat.slug}
-                  </td>
-                  <td className="py-3.5 px-6 text-charcoal max-w-sm truncate">
-                    {cat.description || "—"}
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                      ACTIVE
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-6 text-right">
-                    <button
-                      type="button"
-                      className="rounded-lg p-1 text-muted-grey hover:bg-cream hover:text-charcoal"
-                    >
-                      <MoreHorizontal className="h-4 w-4" />
-                    </button>
+              {categories.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-muted-grey">
+                    No categories created yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                categories.map((cat) => (
+                  <tr key={cat.id} className="hover:bg-cream/40 transition-colors">
+                    <td className="py-3.5 px-6">
+                      <p className="font-bold text-charcoal font-heading">
+                        {cat.name}
+                      </p>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-muted-grey">
+                      {cat.slug}
+                    </td>
+                    <td className="py-3.5 px-6 text-charcoal max-w-sm truncate">
+                      {cat.description || "—"}
+                    </td>
+                    <td className="py-3.5 px-4 text-center font-semibold text-charcoal">
+                      {cat.productsCount ?? 0}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">
+                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        ACTIVE
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-6 text-right">
+                      <button
+                        type="button"
+                        disabled={deletingId === cat.id}
+                        onClick={() => handleDelete(cat)}
+                        title="Delete Category"
+                        className="rounded-lg p-1.5 text-muted-grey hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

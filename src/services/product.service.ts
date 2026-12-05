@@ -374,6 +374,39 @@ export async function getAllCategories() {
   return db.select().from(categories).orderBy(categories.sortOrder);
 }
 
+export async function getAllCategoriesWithCount() {
+  const [cats, links] = await Promise.all([
+    db.select().from(categories).orderBy(categories.sortOrder),
+    db.select({ categoryId: productCategories.categoryId }).from(productCategories),
+  ]);
+
+  const counts = new Map<string, number>();
+  for (const link of links) {
+    counts.set(link.categoryId, (counts.get(link.categoryId) ?? 0) + 1);
+  }
+
+  return cats.map((c) => ({
+    ...c,
+    productsCount: counts.get(c.id) ?? 0,
+  }));
+}
+
+export async function deleteCategory(
+  categoryId: string
+): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
+  try {
+    await db.delete(categories).where(eq(categories.id, categoryId));
+    revalidatePath("/admin/categories");
+    revalidatePath("/shop");
+    return { success: true };
+  } catch (err) {
+    console.error("deleteCategory error:", err);
+    return { success: false, error: "Failed to delete category." };
+  }
+}
+
 export async function createCategory(input: {
   name: string;
   description?: string;
