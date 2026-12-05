@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/lib/cart/CartContext";
 import { formatPrice } from "@/lib/utils";
-import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck } from "lucide-react";
+import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+const FREE_SHIPPING_THRESHOLD_KOBO = 3500000; // ₦35,000
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, clearCart, subtotal, totalItems } =
@@ -64,13 +67,14 @@ export default function CartPage() {
               className="flex gap-4 rounded-xl border border-black/8 bg-white p-4 sm:p-5 transition-all hover:border-black/15"
             >
               {/* Product Thumbnail */}
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-sage/30 border border-black/5">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-sage/30 border border-light-border">
                 {item.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={item.imageUrl}
                     alt={item.name}
-                    className="h-full w-full object-cover"
+                    fill
+                    sizes="80px"
+                    className="object-cover"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-forest/40">
@@ -174,10 +178,38 @@ export default function CartPage() {
               <div className="flex justify-between">
                 <span>Estimated Delivery</span>
                 <span className="text-xs text-charcoal/50">
-                  Calculated at checkout
+                  {subtotal >= FREE_SHIPPING_THRESHOLD_KOBO
+                    ? "Free nationwide"
+                    : "Calculated at checkout"}
                 </span>
               </div>
             </div>
+
+            {subtotal < FREE_SHIPPING_THRESHOLD_KOBO && (
+              <div className="rounded-xl bg-sage/40 p-3 space-y-1.5">
+                <p className="flex items-center gap-1.5 text-xs text-charcoal/80">
+                  <Truck className="h-3.5 w-3.5 text-forest shrink-0" />
+                  <span>
+                    Add{" "}
+                    <strong className="text-forest">
+                      {formatPrice(FREE_SHIPPING_THRESHOLD_KOBO - subtotal)}
+                    </strong>{" "}
+                    for free nationwide delivery
+                  </span>
+                </p>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-light-border">
+                  <div
+                    className="h-full rounded-full bg-forest transition-all duration-300"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        Math.round((subtotal / FREE_SHIPPING_THRESHOLD_KOBO) * 100)
+                      )}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="border-t border-black/10 pt-4 flex justify-between items-baseline">
               <span className="text-base font-bold text-charcoal">Total</span>

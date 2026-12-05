@@ -10,14 +10,30 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const statusData = [
-  { status: "Confirmed", count: 28, fill: "#174B35" },
-  { status: "Processing", count: 14, fill: "#26834A" },
-  { status: "Shipped", count: 42, fill: "#3b82f6" },
-  { status: "Delivered", count: 85, fill: "#103A2B" },
-];
+interface OrdersStatusChartProps {
+  counts?: {
+    confirmed: number;
+    processing: number;
+    shipped: number;
+    delivered: number;
+  };
+}
 
-export function OrdersStatusChart() {
+export function OrdersStatusChart({ counts }: OrdersStatusChartProps) {
+  const statusData = counts
+    ? [
+        { status: "Confirmed", count: counts.confirmed, fill: "#174B35" },
+        { status: "Processing", count: counts.processing, fill: "#26834A" },
+        { status: "Shipped", count: counts.shipped, fill: "#3b82f6" },
+        { status: "Delivered", count: counts.delivered, fill: "#103A2B" },
+      ]
+    : [
+        { status: "Confirmed", count: 0, fill: "#174B35" },
+        { status: "Processing", count: 0, fill: "#26834A" },
+        { status: "Shipped", count: 0, fill: "#3b82f6" },
+        { status: "Delivered", count: 0, fill: "#103A2B" },
+      ];
+
   return (
     <div className="h-[200px] w-full">
       <ResponsiveContainer width="100%" height="100%">

@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getArticleBySlug } from "@/repositories/article.repository";
+import { PLACEHOLDER_ARTICLES } from "@/config/brand-assets";
 import { ArrowLeft, Clock, Calendar, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +11,35 @@ export const instant = false;
 
 interface ArticlePageProps {
   params: Promise<{ slug: string }>;
+}
+
+async function resolveArticle(slug: string) {
+  try {
+    const dbArticle = await getArticleBySlug(slug);
+    if (dbArticle) return dbArticle;
+  } catch (error) {
+    console.error("Error fetching article:", error);
+  }
+  return PLACEHOLDER_ARTICLES.find((a) => a.slug === slug) ?? null;
+}
+
+export async function generateMetadata({
+  params,
+}: ArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await resolveArticle(slug);
+  if (!article) {
+    return { title: "Article Not Found" };
+  }
+  return {
+    title: article.title,
+    description: article.excerpt || undefined,
+    openGraph: {
+      title: article.title,
+      description: article.excerpt || undefined,
+      images: article.featuredImage ? [{ url: article.featuredImage }] : undefined,
+    },
+  };
 }
 
 function renderInlineMarkdown(text: string): React.ReactNode[] {
@@ -85,41 +116,10 @@ function renderArticleBody(content: string): React.ReactNode[] {
 
 export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  let article: any = await getArticleBySlug(slug);
+  const article: any = await resolveArticle(slug);
 
-  // Fallback demo article if DB is fresh
   if (!article) {
-    if (slug === "ancient-power-of-moringa") {
-      article = {
-        title:
-          "The Ancient Power of Moringa: Nigeria's Green Miracle for Modern Vitality",
-        slug: "ancient-power-of-moringa",
-        excerpt:
-          "Explore the rich bio-active profile of Moringa Oleifera and how incorporating this nutrient-dense tree into your daily rituals cultivates lasting resilience.",
-        content: `Moringa oleifera has been revered across Nigeria and West Africa for generations as a botanical reservoir of wellness. Known locally as *Zogale* in the North, this resilient tree thrives in our climate and yields leaves rich in concentrated vital nutrition.
-
-Rich in vitamins A, C, and E, as well as plant-available iron, calcium, and essential amino acids, Moringa serves as an exceptional whole-food companion for busy modern lives.
-
-### Why Moringa Stands Apart
-Unlike isolated synthetic supplements, natural botanicals work through synergy:
-- **Bio-available Micronutrients**: Gentle on digestion and easily absorbed by the body.
-- **Natural Antioxidants**: Flavonoids and polyphenols (including quercetin and chlorogenic acid) that combat cellular oxidative stress.
-- **Sustained Energy**: Nourishes without the caffeine spike or subsequent crash.
-
-### How to Enjoy Your Daily Ritual
-We recommend stirring one level teaspoon of Kemcare Pure Moringa Powder into warm water with a touch of fresh lemon juice, or blending it effortlessly into your morning smoothie bowl or traditional pap.
-
-Consistency is key: allowing natural plant compounds to gently integrate into your system over weeks produces the most enduring sense of lightness, digestive ease, and daily clarity.`,
-        featuredImage:
-          "/images/moringa-powder.jpg",
-        readingTimeMinutes: 4,
-        publishedAt: new Date(),
-        category: { name: "Herbal Wisdom" },
-        author: { name: "Kemcare Natural Apothecary" },
-      };
-    } else {
-      notFound();
-    }
+    notFound();
   }
 
   return (

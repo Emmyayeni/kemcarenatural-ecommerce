@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedArticles, getArticleCategories } from "@/repositories/article.repository";
+import { PLACEHOLDER_ARTICLES } from "@/config/brand-assets";
 import { FadeIn } from "@/components/ui/motion";
 import { Clock, BookOpen, ArrowRight } from "lucide-react";
 
@@ -20,40 +21,21 @@ export default async function JournalPage({
   const params = await searchParams;
   const activeCategory = params.category;
 
-  let articlesList: any[] = await getPublishedArticles(20);
-  const categoriesList = await getArticleCategories().catch(() => []);
+  let articlesList: any[] = [];
+  let categoriesList: any[] = [];
+
+  try {
+    [articlesList, categoriesList] = await Promise.all([
+      getPublishedArticles(20),
+      getArticleCategories(),
+    ]);
+  } catch (error) {
+    console.error("Error loading journal:", error);
+  }
 
   // Fallback demo articles if database is empty
   if (articlesList.length === 0) {
-    articlesList = [
-      {
-        id: "art-1",
-        title:
-          "The Ancient Power of Moringa: Nigeria's Green Miracle for Modern Vitality",
-        slug: "ancient-power-of-moringa",
-        excerpt:
-          "Explore the rich bio-active profile of Moringa Oleifera and how incorporating this nutrient-dense tree into your daily rituals cultivates lasting resilience.",
-        readingTimeMinutes: 4,
-        publishedAt: new Date("2026-11-18"),
-        featuredImage:
-          "/images/moringa-powder.jpg",
-        category: { name: "Herbal Wisdom", slug: "herbal-wisdom" },
-        author: { name: "Kemcare Natural" },
-      },
-      {
-        id: "art-2",
-        title: "Cold-Pressed Neem Oil: Ancient Apothecary for Troubled Skin",
-        slug: "cold-pressed-neem-oil-benefits",
-        excerpt:
-          "How this distinct, nutrient-heavy oil combats microbial imbalances and promotes cellular repair when used with intention.",
-        readingTimeMinutes: 5,
-        publishedAt: new Date("2026-11-12"),
-        featuredImage:
-          "/images/neem-oil.jpg",
-        category: { name: "Natural Ingredients", slug: "natural-ingredients" },
-        author: { name: "Kemcare Natural" },
-      },
-    ];
+    articlesList = PLACEHOLDER_ARTICLES;
   }
 
   const filteredArticles = activeCategory

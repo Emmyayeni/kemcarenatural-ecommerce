@@ -4,8 +4,9 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart/CartContext";
+import { useWishlist } from "@/lib/cart/WishlistContext";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, ShoppingBag, Check, ShieldCheck, Truck } from "lucide-react";
+import { Minus, Plus, ShoppingBag, Check, ShieldCheck, Truck, Heart } from "lucide-react";
 
 interface ProductPurchaseSectionProps {
   productId: string;
@@ -34,11 +35,14 @@ export function ProductPurchaseSection({
   variants = [],
 }: ProductPurchaseSectionProps) {
   const { addItem } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
   const [selectedVariant, setSelectedVariant] = useState<string | null>(
     variants[0]?.id || null
   );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+
+  const wishlisted = isInWishlist(productId);
 
   const activeVariantObj = variants.find((v) => v.id === selectedVariant);
   const activePrice = activeVariantObj?.priceOverride ?? salePrice ?? basePrice;
@@ -195,6 +199,30 @@ export function ProductPurchaseSection({
             </AnimatePresence>
           </Button>
         </motion.div>
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.9 }}
+          onClick={() =>
+            toggleWishlist({
+              productId,
+              name,
+              slug,
+              price: activePrice,
+              imageUrl,
+              availableStock: stock,
+            })
+          }
+          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          title={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            wishlisted
+              ? "border-red-200 bg-red-50 text-red-500"
+              : "border-light-border bg-white text-charcoal/70 hover:border-forest/30 hover:text-forest"
+          }`}
+        >
+          <Heart className={`h-4 w-4 ${wishlisted ? "fill-red-500" : ""}`} />
+        </motion.button>
       </div>
 
       {/* Trust & Guarantee Notes */}

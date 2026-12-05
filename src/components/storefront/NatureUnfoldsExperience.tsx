@@ -433,6 +433,15 @@ export function NatureUnfoldsExperience() {
     return () => mm.revert();
   }, []);
 
+  useEffect(() => {
+    if (!storyOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setStoryOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [storyOpen]);
+
   return (
     <>
       {/* ================================================================
@@ -907,6 +916,9 @@ export function NatureUnfoldsExperience() {
       {/* Watch Story Modal */}
       {storyOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="The Kemcare Natural Story"
           onClick={() => setStoryOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/50 backdrop-blur-xs p-4"
         >

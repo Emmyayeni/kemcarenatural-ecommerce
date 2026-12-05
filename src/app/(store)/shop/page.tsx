@@ -1,10 +1,25 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedProducts, getAllCategories } from "@/repositories/product.repository";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShopMobileFilters } from "@/components/storefront/ShopMobileFilters";
-import { Search, SlidersHorizontal, Leaf, Check } from "lucide-react";
+import { PLACEHOLDER_PRODUCTS } from "@/config/brand-assets";
+import { Search, SlidersHorizontal, Leaf, X } from "lucide-react";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Shop All Formulations",
+  description:
+    "Browse small-batch Nigerian herbal teas, pure moringa powder, cold-pressed botanical oils, and restorative shea balms.",
+};
+
+const DEFAULT_CATEGORIES = [
+  { name: "Herbal Extracts", slug: "herbal-extracts" },
+  { name: "Natural Teas", slug: "natural-teas" },
+  { name: "Botanical Oils", slug: "botanical-oils" },
+  { name: "Body & Balms", slug: "body-balms" },
+];
 
 interface ShopPageProps {
   searchParams: Promise<{
@@ -12,6 +27,19 @@ interface ShopPageProps {
     search?: string;
     sort?: string;
   }>;
+}
+
+function buildShopHref(params: {
+  category?: string;
+  search?: string;
+  sort?: string;
+}) {
+  const sp = new URLSearchParams();
+  if (params.category) sp.set("category", params.category);
+  if (params.search) sp.set("search", params.search);
+  if (params.sort && params.sort !== "newest") sp.set("sort", params.sort);
+  const qs = sp.toString();
+  return qs ? `/shop?${qs}` : "/shop";
 }
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
@@ -36,77 +64,54 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   }
 
   // Graceful fallback for initial zero-database state
-  if (productsList.length === 0) {
-    const fallbackProducts = [
-      {
-        id: "prod-1",
-        name: "Kemcare Pure Moringa Leaf Powder",
-        slug: "kemcare-pure-moringa-leaf-powder",
-        basePrice: 850000,
-        salePrice: 750000,
-        images: [{ url: "/images/moringa-powder.jpg" }],
-        inventory: { availableQuantity: 45 },
-        productCategories: [
-          { category: { name: "Herbal Extracts", slug: "herbal-extracts" } },
-        ],
-      },
-      {
-        id: "prod-2",
-        name: "Vitality Herbal Tea Infusion",
-        slug: "vitality-herbal-tea-infusion",
-        basePrice: 650000,
-        salePrice: null,
-        images: [
-          {
-            url: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-          },
-        ],
-        inventory: { availableQuantity: 60 },
-        productCategories: [
-          { category: { name: "Natural Teas", slug: "natural-teas" } },
-        ],
-      },
-      {
-        id: "prod-3",
-        name: "Organic Cold-Pressed Neem Oil",
-        slug: "organic-cold-pressed-neem-oil",
-        basePrice: 520000,
-        salePrice: null,
-        images: [{ url: "/images/neem-oil.jpg" }],
-        inventory: { availableQuantity: 35 },
-        productCategories: [
-          { category: { name: "Botanical Oils", slug: "botanical-oils" } },
-        ],
-      },
-      {
-        id: "prod-4",
-        name: "Restorative African Shea & Calendula Butter",
-        slug: "restorative-african-shea-calendula-butter",
-        basePrice: 780000,
-        salePrice: null,
-        images: [{ url: "/images/shea-balm.jpg" }],
-        inventory: { availableQuantity: 40 },
-        productCategories: [
-          { category: { name: "Body & Balms", slug: "body-balms" } },
-        ],
-      },
-    ];
-
-    productsList = fallbackProducts.filter((p) => {
-      if (activeCategory) {
-        const catSlug = p.productCategories?.[0]?.category?.slug;
-        if (catSlug !== activeCategory) return false;
-      }
+  if (productsList.length === 0 && !activeCategory && !searchQuery) {
+    productsList = PLACEHOLDER_PRODUCTS.map((p) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      basePrice: p.basePrice,
+      salePrice: p.salePrice,
+      images: [{ url: p.imageUrl }],
+      inventory: { availableQuantity: p.stock },
+      productCategories: [
+        { category: { name: p.category, slug: p.categorySlug } },
+      ],
+    }));
+  } else if (productsList.length === 0) {
+    const fallbackMatches = PLACEHOLDER_PRODUCTS.filter((p) => {
+      if (activeCategory && p.categorySlug !== activeCategory) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase().trim();
-        const catName = p.productCategories?.[0]?.category?.name?.toLowerCase() || "";
-        if (!p.name.toLowerCase().includes(q) && !catName.includes(q)) {
+        if (
+          !p.name.toLowerCase().includes(q) &&
+          !p.category.toLowerCase().includes(q)
+        ) {
           return false;
         }
       }
       return true;
     });
+
+    // Only use fallback products if the DB appears completely unseeded
+    const allDbProducts = await getPublishedProducts().catch(() => []);
+    if (allDbProducts.length === 0) {
+      productsList = fallbackMatches.map((p) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        basePrice: p.basePrice,
+        salePrice: p.salePrice,
+        images: [{ url: p.imageUrl }],
+        inventory: { availableQuantity: p.stock },
+        productCategories: [
+          { category: { name: p.category, slug: p.categorySlug } },
+        ],
+      }));
+    }
   }
+
+  const displayCategories =
+    categoriesList.length > 0 ? categoriesList : DEFAULT_CATEGORIES;
 
   // Client sorting
   if (activeSort === "price_asc") {
@@ -141,7 +146,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           {/* Desktop Category Pills */}
           <div className="hidden sm:flex flex-wrap items-center gap-2">
             <Link
-              href="/shop"
+              href={buildShopHref({ search: searchQuery, sort: activeSort })}
               className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                 !activeCategory
                   ? "bg-forest text-white"
@@ -151,15 +156,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               All Products
             </Link>
 
-            {[
-              { name: "Herbal Extracts", slug: "herbal-extracts" },
-              { name: "Natural Teas", slug: "natural-teas" },
-              { name: "Botanical Oils", slug: "botanical-oils" },
-              { name: "Body & Balms", slug: "body-balms" },
-            ].map((cat) => (
+            {displayCategories.map((cat: { name: string; slug: string }) => (
               <Link
                 key={cat.slug}
-                href={`/shop?category=${cat.slug}`}
+                href={buildShopHref({
+                  category: cat.slug,
+                  search: searchQuery,
+                  sort: activeSort,
+                })}
                 className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                   activeCategory === cat.slug
                     ? "bg-forest text-white"
@@ -192,27 +196,31 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 name="search"
                 defaultValue={searchQuery || ""}
                 placeholder="Search herbs, oils..."
+                aria-label="Search products"
                 className="w-full rounded-full border border-light-border bg-white pl-9 pr-4 py-2 text-xs text-charcoal placeholder:text-muted-grey focus:outline-none focus:ring-2 focus:ring-forest"
               />
               <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-grey" />
               {activeCategory && (
                 <input type="hidden" name="category" value={activeCategory} />
               )}
+              {activeSort !== "newest" && (
+                <input type="hidden" name="sort" value={activeSort} />
+              )}
             </form>
 
             <div className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-charcoal/80 bg-white border border-light-border rounded-full px-4 py-2 shadow-2xs">
               <SlidersHorizontal className="h-3.5 w-3.5 text-forest" />
               <Link
-                href={`/shop?${new URLSearchParams({
-                  ...(activeCategory ? { category: activeCategory } : {}),
-                  ...(searchQuery ? { search: searchQuery } : {}),
+                href={buildShopHref({
+                  category: activeCategory,
+                  search: searchQuery,
                   sort:
                     activeSort === "price_asc"
                       ? "price_desc"
                       : activeSort === "price_desc"
                       ? "newest"
                       : "price_asc",
-                }).toString()}`}
+                })}
                 className="hover:text-forest"
               >
                 Sort:{" "}
@@ -229,12 +237,26 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         {/* Product Count & Active Filters Indicator */}
         <div className="hidden sm:flex items-center justify-between text-xs text-muted-grey pt-1">
           <span>
-            Showing <strong className="text-charcoal">{productsList.length}</strong> items
+            Showing <strong className="text-charcoal">{productsList.length}</strong>{" "}
+            {productsList.length === 1 ? "item" : "items"}
           </span>
           {searchQuery && (
-            <span>
-              Searching for: &ldquo;<strong className="text-charcoal">{searchQuery}</strong>&rdquo;
-            </span>
+            <div className="flex items-center gap-2">
+              <span>
+                Searching for: &ldquo;<strong className="text-charcoal">{searchQuery}</strong>&rdquo;
+              </span>
+              <Link
+                href={buildShopHref({
+                  category: activeCategory,
+                  sort: activeSort,
+                })}
+                aria-label="Clear search"
+                className="inline-flex items-center gap-1 rounded-full border border-light-border bg-white px-2.5 py-0.5 text-[11px] font-medium text-charcoal hover:bg-sage/50 hover:text-forest transition-colors"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </Link>
+            </div>
           )}
         </div>
       </div>
