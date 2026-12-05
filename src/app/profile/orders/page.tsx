@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export const instant = false;
 
 export default async function CustomerOrdersPage() {
-  const user = await requireAuth("/account/orders");
+  const user = await requireAuth("/profile/orders");
   let ordersList: any[] = [];
 
   try {

@@ -5,7 +5,7 @@ import { AddressManager } from "@/components/account/AddressManager";
 export const instant = false;
 
 export default async function CustomerAddressesPage() {
-  const user = await requireAuth("/account/addresses");
+  const user = await requireAuth("/profile/addresses");
   const addresses = await getCustomerAddresses();
 
   return (

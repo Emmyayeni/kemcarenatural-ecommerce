@@ -2,8 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { getCurrentUser } from "@/lib/permissions";
 
-export const runtime = "nodejs";
-
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MIME_FORMATS: Record<string, string[]> = {
@@ -145,10 +143,19 @@ export async function POST(request: Request) {
     );
     const cloudinaryResult = (await cloudinaryResponse.json()) as {
       secure_url?: unknown;
+      error?: { message?: unknown };
     };
 
     if (!cloudinaryResponse.ok || typeof cloudinaryResult.secure_url !== "string") {
-      console.error("Cloudinary product image upload failed:", cloudinaryResponse.status);
+      const errorMessage =
+        typeof cloudinaryResult.error?.message === "string"
+          ? cloudinaryResult.error.message.slice(0, 500)
+          : "No error message returned";
+      console.error(
+        "Cloudinary product image upload failed:",
+        cloudinaryResponse.status,
+        errorMessage
+      );
       return Response.json(
         { error: "Cloudinary could not store the image. Please try again." },
         { status: 502 }

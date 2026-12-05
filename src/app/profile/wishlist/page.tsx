@@ -4,7 +4,7 @@ import { WishlistGrid } from "@/components/account/WishlistGrid";
 export const instant = false;
 
 export default async function CustomerWishlistPage() {
-  await requireAuth("/account/wishlist");
+  await requireAuth("/profile/wishlist");
 
   return (
     <div className="space-y-6">

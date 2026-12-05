@@ -27,7 +27,7 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
   const accountHref = user
     ? user.role === "ADMIN"
       ? "/admin"
-      : "/account"
+      : "/profile"
     : "/login";
 
   return (
@@ -135,11 +135,11 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
                       {user
                         ? user.role === "ADMIN"
                           ? "Admin Dashboard"
-                          : user.name || "Customer Account"
+                          : "Your Profile"
                         : "Sign in / Register"}
                     </p>
                     <p className="mt-1 text-[11px] font-normal text-muted-grey">
-                      {user ? "Manage your portal" : "Access orders & wishlist"}
+                      {user ? "Manage your profile" : "Access orders & wishlist"}
                     </p>
                   </div>
                 </Link>

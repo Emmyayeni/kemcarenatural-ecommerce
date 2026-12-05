@@ -96,8 +96,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/account" className="hover:text-forest transition-colors">
-                  My Account
+                <Link href="/profile" className="hover:text-forest transition-colors">
+                  My Profile
                 </Link>
               </li>
             </ul>

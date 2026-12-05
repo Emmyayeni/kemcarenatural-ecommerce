@@ -36,7 +36,7 @@ async function getOrCreateProfileId(userId: string): Promise<string> {
 }
 
 export async function getCustomerAddresses(): Promise<SavedAddressItem[]> {
-  const user = await requireAuth("/account/addresses");
+  const user = await requireAuth("/profile/addresses");
 
   try {
     const profile = await db.query.customerProfiles.findFirst({
@@ -79,7 +79,7 @@ export async function saveCustomerAddress(input: {
   deliveryInstructions?: string;
   isDefaultShipping: boolean;
 }): Promise<{ success: boolean; address?: SavedAddressItem; error?: string }> {
-  const user = await requireAuth("/account/addresses");
+  const user = await requireAuth("/profile/addresses");
 
   try {
     const profileId = await getOrCreateProfileId(user.id);
@@ -107,7 +107,7 @@ export async function saveCustomerAddress(input: {
       })
       .returning();
 
-    revalidatePath("/account/addresses");
+    revalidatePath("/profile/addresses");
     return {
       success: true,
       address: {
@@ -130,7 +130,7 @@ export async function saveCustomerAddress(input: {
 }
 
 export async function deleteCustomerAddress(addressId: string): Promise<{ success: boolean }> {
-  const user = await requireAuth("/account/addresses");
+  const user = await requireAuth("/profile/addresses");
 
   try {
     const profile = await db.query.customerProfiles.findFirst({
@@ -144,7 +144,7 @@ export async function deleteCustomerAddress(addressId: string): Promise<{ succes
       .delete(customerAddresses)
       .where(and(eq(customerAddresses.id, addressId), eq(customerAddresses.profileId, profile.id)));
 
-    revalidatePath("/account/addresses");
+    revalidatePath("/profile/addresses");
     return { success: true };
   } catch (err) {
     console.error("deleteCustomerAddress error:", err);

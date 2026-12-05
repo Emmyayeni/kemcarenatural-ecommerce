@@ -1,6 +1,6 @@
 import { requireAuth } from "@/lib/permissions";
 import Link from "next/link";
-import { Package, MapPin, Heart } from "lucide-react";
+import { Package, MapPin, Heart, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getOrdersByUserId } from "@/repositories/order.repository";
 import { getCustomerProfileByUserId } from "@/repositories/customer.repository";
@@ -8,8 +8,8 @@ import { formatPrice } from "@/lib/utils";
 
 export const instant = false;
 
-export default async function CustomerAccountPage() {
-  const user = await requireAuth("/account");
+export default async function CustomerProfilePage() {
+  const user = await requireAuth("/profile");
 
   let userOrders: Awaited<ReturnType<typeof getOrdersByUserId>> = [];
   let savedAddressCount = 0;
@@ -83,7 +83,7 @@ export default async function CustomerAccountPage() {
             </p>
           </div>
           <Link
-            href="/account/orders"
+            href="/profile/orders"
             className="text-xs font-semibold text-forest hover:underline"
           >
             View all orders →
@@ -145,7 +145,7 @@ export default async function CustomerAccountPage() {
       {/* Quick Navigation Cards */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Link
-          href="/account/addresses"
+          href="/profile/addresses"
           className="group rounded-2xl border border-light-border bg-white p-6 transition-all hover:border-forest/40 hover:shadow-xs flex items-start gap-4"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage text-forest">
@@ -163,7 +163,7 @@ export default async function CustomerAccountPage() {
         </Link>
 
         <Link
-          href="/account/wishlist"
+          href="/profile/wishlist"
           className="group rounded-2xl border border-light-border bg-white p-6 transition-all hover:border-forest/40 hover:shadow-xs flex items-start gap-4"
         >
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage text-forest">
@@ -176,6 +176,23 @@ export default async function CustomerAccountPage() {
             <p className="mt-1 text-xs text-muted-grey leading-relaxed">
               Revisit your favourite remedies and quickly add them to your cart
               whenever you are ready.
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/cart"
+          className="group rounded-2xl border border-light-border bg-white p-6 transition-all hover:border-forest/40 hover:shadow-xs flex items-start gap-4"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage text-forest">
+            <ShoppingCart className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-charcoal font-heading group-hover:text-forest transition-colors">
+              Shopping Cart
+            </h3>
+            <p className="mt-1 text-xs text-muted-grey leading-relaxed">
+              Review items in your basket and continue to checkout.
             </p>
           </div>
         </Link>

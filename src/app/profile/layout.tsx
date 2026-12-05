@@ -8,6 +8,7 @@ import {
   Shield,
   LogOut,
   LayoutDashboard,
+  ShoppingCart,
 } from "lucide-react";
 import { Navbar } from "@/components/storefront/Navbar";
 import { Footer } from "@/components/storefront/Footer";
@@ -15,19 +16,20 @@ import { Footer } from "@/components/storefront/Footer";
 export const instant = false;
 
 const customerNav = [
-  { label: "Overview", href: "/account", icon: LayoutDashboard },
-  { label: "Orders & Tracking", href: "/account/orders", icon: Package },
-  { label: "Saved Addresses", href: "/account/addresses", icon: MapPin },
-  { label: "Wishlist", href: "/account/wishlist", icon: Heart },
-  { label: "Security", href: "/account/security", icon: Shield },
+  { label: "Overview", href: "/profile", icon: LayoutDashboard },
+  { label: "Orders & Tracking", href: "/profile/orders", icon: Package },
+  { label: "Shopping Cart", href: "/cart", icon: ShoppingCart },
+  { label: "Saved Addresses", href: "/profile/addresses", icon: MapPin },
+  { label: "Wishlist", href: "/profile/wishlist", icon: Heart },
+  { label: "Settings", href: "/profile/settings", icon: Shield },
 ];
 
-export default async function CustomerAccountLayout({
+export default async function CustomerProfileLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireAuth("/account");
+  const user = await requireAuth("/profile");
 
   return (
     <div className="flex min-h-screen flex-col bg-cream">
@@ -38,7 +40,7 @@ export default async function CustomerAccountLayout({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Customer Portal
+                Customer Profile
               </span>
             </div>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-charcoal font-heading">

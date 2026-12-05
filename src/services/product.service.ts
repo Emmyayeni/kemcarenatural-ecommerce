@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { db } from "@/db";
 import {
   products,
@@ -11,6 +12,7 @@ import {
 import { eq, desc, and, ilike, or } from "drizzle-orm";
 import { requireAdmin } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
+import type { BatchItem } from "drizzle-orm/batch";
 
 function slugify(name: string): string {
   return name
@@ -93,67 +95,71 @@ export async function createProduct(input: CreateProductInput): Promise<{
 
   try {
     const slug = slugify(input.name);
+    const productId = randomUUID();
+    const statements: [BatchItem<"pg">, ...BatchItem<"pg">[]] = [
+      db.insert(products).values({
+        id: productId,
+        name: input.name,
+        slug,
+        sku: input.sku,
+        shortDescription: input.shortDescription ?? null,
+        description: input.description ?? null,
+        ingredients: input.ingredients ?? null,
+        directions: input.directions ?? null,
+        benefits: input.benefits ?? null,
+        basePrice: input.basePrice,
+        salePrice: input.salePrice ?? null,
+        costPrice: input.costPrice ?? null,
+        isPublished: input.isPublished,
+        isFeatured: input.isFeatured,
+        metaTitle: input.metaTitle ?? null,
+        metaDescription: input.metaDescription ?? null,
+      }),
+    ];
 
-    const result = await db.transaction(async (tx) => {
-      const [product] = await tx
-        .insert(products)
-        .values({
-          name: input.name,
-          slug,
-          sku: input.sku,
-          shortDescription: input.shortDescription ?? null,
-          description: input.description ?? null,
-          ingredients: input.ingredients ?? null,
-          directions: input.directions ?? null,
-          benefits: input.benefits ?? null,
-          basePrice: input.basePrice,
-          salePrice: input.salePrice ?? null,
-          costPrice: input.costPrice ?? null,
-          isPublished: input.isPublished,
-          isFeatured: input.isFeatured,
-          metaTitle: input.metaTitle ?? null,
-          metaDescription: input.metaDescription ?? null,
-        })
-        .returning({ id: products.id });
-
-      if (input.categoryId) {
-        await tx.insert(productCategories).values({
-          productId: product.id,
+    if (input.categoryId) {
+      statements.push(
+        db.insert(productCategories).values({
+          productId,
           categoryId: input.categoryId,
-        });
-      }
+        })
+      );
+    }
 
-      const imageUrls = input.imageUrls ?? (input.imageUrl ? [input.imageUrl] : []);
-      if (imageUrls.length > 0) {
-        await tx.insert(productImages).values(
+    const imageUrls = input.imageUrls ?? (input.imageUrl ? [input.imageUrl] : []);
+    if (imageUrls.length > 0) {
+      statements.push(
+        db.insert(productImages).values(
           imageUrls.map((url, displayOrder) => ({
-            productId: product.id,
+            productId,
             url,
             altText: input.name,
             displayOrder,
             isPrimary: displayOrder === 0,
           }))
-        );
-      }
+        )
+      );
+    }
 
-      await tx.insert(inventory).values({
-        productId: product.id,
+    statements.push(
+      db.insert(inventory).values({
+        productId,
         physicalStock: input.initialStock,
         availableQuantity: input.initialStock,
         reservedQuantity: 0,
         soldQuantity: 0,
         returnedQuantity: 0,
         lowStockThreshold: input.lowStockThreshold,
-      });
+      })
+    );
 
-      return product;
-    });
+    await db.batch(statements);
 
     revalidatePath("/admin/products");
     revalidatePath("/shop");
     revalidatePath("/");
 
-    return { success: true, productId: result.id };
+    return { success: true, productId };
   } catch (err) {
     console.error("createProduct error:", err);
     const msg = err instanceof Error ? err.message : "Unknown error";
@@ -188,8 +194,8 @@ export async function updateProduct(
   await requireAdmin();
 
   try {
-    await db.transaction(async (tx) => {
-      await tx
+    const statements: [BatchItem<"pg">, ...BatchItem<"pg">[]] = [
+      db
         .update(products)
         .set({
           ...(input.name && {
@@ -229,24 +235,32 @@ export async function updateProduct(
           }),
           updatedAt: new Date(),
         })
-        .where(eq(products.id, productId));
+        .where(eq(products.id, productId)),
+    ];
 
-      if (input.categoryId !== undefined) {
-        await tx
+    if (input.categoryId !== undefined) {
+      statements.push(
+        db
           .delete(productCategories)
-          .where(eq(productCategories.productId, productId));
-        if (input.categoryId) {
-          await tx.insert(productCategories).values({
+          .where(eq(productCategories.productId, productId))
+      );
+      if (input.categoryId) {
+        statements.push(
+          db.insert(productCategories).values({
             productId,
             categoryId: input.categoryId,
-          });
-        }
+          })
+        );
       }
+    }
 
-      if (input.imageUrls !== undefined) {
-        await tx.delete(productImages).where(eq(productImages.productId, productId));
-        if (input.imageUrls.length > 0) {
-          await tx.insert(productImages).values(
+    if (input.imageUrls !== undefined) {
+      statements.push(
+        db.delete(productImages).where(eq(productImages.productId, productId))
+      );
+      if (input.imageUrls.length > 0) {
+        statements.push(
+          db.insert(productImages).values(
             input.imageUrls.map((url, displayOrder) => ({
               productId,
               url,
@@ -254,42 +268,46 @@ export async function updateProduct(
               displayOrder,
               isPrimary: displayOrder === 0,
             }))
-          );
-        }
-      } else if (input.imageUrl !== undefined) {
-        const [existingImage] = await tx
-          .select()
-          .from(productImages)
-          .where(eq(productImages.productId, productId))
-          .orderBy(productImages.displayOrder)
-          .limit(1);
-
-        if (input.imageUrl) {
-          if (existingImage) {
-            await tx
-              .update(productImages)
-              .set({
-                url: input.imageUrl,
-                altText: input.name || existingImage.altText,
-              })
-              .where(eq(productImages.id, existingImage.id));
-          } else {
-            await tx.insert(productImages).values({
-              productId,
-              url: input.imageUrl,
-              altText: input.name ?? "Product image",
-              displayOrder: 0,
-              isPrimary: true,
-            });
-          }
-        }
+          )
+        );
       }
+    } else if (input.imageUrl !== undefined && input.imageUrl) {
+      const [existingImage] = await db
+        .select()
+        .from(productImages)
+        .where(eq(productImages.productId, productId))
+        .orderBy(productImages.displayOrder)
+        .limit(1);
 
-      if (
-        input.initialStock !== undefined ||
-        input.lowStockThreshold !== undefined
-      ) {
-        await tx
+      if (existingImage) {
+        statements.push(
+          db
+            .update(productImages)
+            .set({
+              url: input.imageUrl,
+              altText: input.name || existingImage.altText,
+            })
+            .where(eq(productImages.id, existingImage.id))
+        );
+      } else {
+        statements.push(
+          db.insert(productImages).values({
+            productId,
+            url: input.imageUrl,
+            altText: input.name ?? "Product image",
+            displayOrder: 0,
+            isPrimary: true,
+          })
+        );
+      }
+    }
+
+    if (
+      input.initialStock !== undefined ||
+      input.lowStockThreshold !== undefined
+    ) {
+      statements.push(
+        db
           .update(inventory)
           .set({
             ...(input.initialStock !== undefined && {
@@ -301,9 +319,11 @@ export async function updateProduct(
             }),
             updatedAt: new Date(),
           })
-          .where(eq(inventory.productId, productId));
-      }
-    });
+          .where(eq(inventory.productId, productId))
+      );
+    }
+
+    await db.batch(statements);
 
     revalidatePath("/admin/products");
     revalidatePath(`/admin/products/${productId}`);

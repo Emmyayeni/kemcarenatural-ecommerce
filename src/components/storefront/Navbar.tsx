@@ -12,18 +12,29 @@ async function AccountNavLink() {
   const accountHref = user
     ? user.role === "ADMIN"
       ? "/admin"
-      : "/account"
+      : "/profile"
     : "/login";
 
   return (
-    <Link
-      href={accountHref}
-      aria-label={user ? "Account" : "Sign in"}
-      title={user ? `Signed in as ${user.name || user.email}` : "Sign in"}
-      className="flex h-9 w-9 items-center justify-center rounded-full text-charcoal hover:bg-sage/60 hover:text-forest transition-colors"
-    >
-      <User className="h-[18px] w-[18px] stroke-[1.75]" />
-    </Link>
+    <>
+      <Link
+        href={accountHref}
+        aria-label={user ? "Profile" : "Sign in"}
+        title={user ? `Signed in as ${user.name || user.email}` : "Sign in"}
+        className="flex h-9 w-9 items-center justify-center rounded-full text-charcoal hover:bg-sage/60 hover:text-forest transition-colors"
+      >
+        <User className="h-[18px] w-[18px] stroke-[1.75]" />
+      </Link>
+      {!user && (
+        <Link
+          href="/shop"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-deep-forest ml-1"
+        >
+          <span>Shop Now</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -85,14 +96,6 @@ export function Navbar() {
             </Suspense>
 
             <CartNavButton />
-
-            <Link
-              href="/shop"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-deep-forest ml-1"
-            >
-              <span>Shop Now</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
 
             <Suspense fallback={<div className="h-10 w-10 md:hidden" />}>
               <MobileDrawerWrapper />

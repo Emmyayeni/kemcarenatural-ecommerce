@@ -189,9 +189,9 @@ export default function CheckoutPage() {
           <Link href="/shop">
             <Button size="lg">Continue Shopping</Button>
           </Link>
-          <Link href="/account">
+          <Link href="/profile">
             <Button variant="outline" size="lg">
-              View in Account
+              View in Profile
             </Button>
           </Link>
         </div>

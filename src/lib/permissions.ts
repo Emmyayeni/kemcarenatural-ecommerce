@@ -28,7 +28,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 /**
  * Requires an authenticated user, otherwise redirects to /login
  */
-export async function requireAuth(callbackUrl = "/account"): Promise<SessionUser> {
+export async function requireAuth(callbackUrl = "/profile"): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) {
     redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);

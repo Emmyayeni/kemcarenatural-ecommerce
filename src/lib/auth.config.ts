@@ -13,7 +13,7 @@ export const authConfig: NextAuthConfig = {
       const pathname = nextUrl.pathname;
 
       const isAdminPath = pathname.startsWith("/admin");
-      const isAccountPath = pathname.startsWith("/account");
+      const isProfilePath = pathname.startsWith("/profile");
       const isAuthPath = pathname.startsWith("/login") || pathname.startsWith("/register");
 
       if (isAdminPath) {
@@ -24,7 +24,7 @@ export const authConfig: NextAuthConfig = {
         return true;
       }
 
-      if (isAccountPath) {
+      if (isProfilePath) {
         if (!isLoggedIn) return false;
         return true;
       }
@@ -33,7 +33,7 @@ export const authConfig: NextAuthConfig = {
         if (userRole === "ADMIN") {
           return Response.redirect(new URL("/admin", nextUrl));
         }
-        return Response.redirect(new URL("/account", nextUrl));
+        return Response.redirect(new URL("/profile", nextUrl));
       }
 
       return true;

@@ -39,7 +39,7 @@ export async function loginAction(
   if (callbackUrl && callbackUrl.startsWith("/")) {
     redirect(callbackUrl);
   }
-  redirect("/account");
+  redirect("/profile");
 }
 
 export async function registerAction(
@@ -74,7 +74,7 @@ export async function registerAction(
     throw error;
   }
 
-  redirect("/account");
+  redirect("/profile");
 }
 
 export async function logoutAction() {

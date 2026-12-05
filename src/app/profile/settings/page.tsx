@@ -4,14 +4,14 @@ import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
 
 export const instant = false;
 
-export default async function CustomerSecurityPage() {
-  await requireAuth("/account/security");
+export default async function CustomerSettingsPage() {
+  await requireAuth("/profile/settings");
 
   return (
     <div className="space-y-6">
       <div className="border-b border-light-border pb-4">
         <h2 className="text-xl font-bold text-charcoal font-heading">
-          Security & Password
+          Settings & Security
         </h2>
         <p className="text-xs text-muted-grey">
           Manage your credentials and session protection.
