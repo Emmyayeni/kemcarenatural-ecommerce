@@ -107,8 +107,7 @@ export default async function AdminProductsPage() {
     console.error("Failed to query live products:", err);
   }
 
-  const displayProducts =
-    liveProducts.length > 0 ? liveProducts : sampleProducts;
+  const displayProducts = liveProducts;
 
   return (
     <div className="space-y-6">

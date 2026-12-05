@@ -10,17 +10,14 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-const data = [
-  { name: "Nov 24", revenue: 85000 },
-  { name: "Nov 25", revenue: 145000 },
-  { name: "Nov 26", revenue: 210000 },
-  { name: "Nov 27", revenue: 185000 },
-  { name: "Nov 28", revenue: 320000 },
-  { name: "Nov 29", revenue: 410000 },
-  { name: "Nov 30", revenue: 495000 },
-];
+interface RevenueChartProps {
+  data?: Array<{
+    name: string;
+    revenue: number;
+  }>;
+}
 
-export function RevenueChart() {
+export function RevenueChart({ data = [] }: RevenueChartProps) {
   return (
     <div className="h-[280px] w-full">
       <ResponsiveContainer width="100%" height="100%">

@@ -38,6 +38,9 @@ export default async function AdminOverviewPage() {
       shipped: 0,
       delivered: 0,
     },
+    dailyRevenue: [],
+    regionalSales: [],
+    categorySales: [],
     recentOrders: [],
     topProducts: [],
     lowStockProducts: [],
@@ -195,7 +198,7 @@ export default async function AdminOverviewPage() {
               <span>Full Analytics</span>
             </Link>
           </div>
-          <RevenueChart />
+          <RevenueChart data={stats.dailyRevenue} />
         </div>
 
         {/* Orders Fulfillment Distribution */}

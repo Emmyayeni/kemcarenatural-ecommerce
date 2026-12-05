@@ -65,8 +65,7 @@ export default async function AdminPaymentsPage() {
     console.error("Failed to load live payments:", err);
   }
 
-  const displayTx =
-    liveTransactions.length > 0 ? liveTransactions : sampleTransactions;
+  const displayTx = liveTransactions;
 
   return (
     <div className="space-y-6">

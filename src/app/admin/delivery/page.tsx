@@ -70,8 +70,7 @@ export default async function AdminDeliveryPage() {
     };
   });
 
-  const displayShipments =
-    liveShipments.length > 0 ? liveShipments : sampleShipments;
+  const displayShipments = liveShipments;
 
   return (
     <div className="space-y-8">

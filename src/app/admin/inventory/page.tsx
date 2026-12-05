@@ -95,8 +95,8 @@ export default async function AdminInventoryPage() {
 
   return (
     <InventoryManager
-      items={liveItems.length > 0 ? liveItems : sampleItems}
-      movements={liveMovements.length > 0 ? liveMovements : sampleMovements}
+      items={liveItems}
+      movements={liveMovements}
     />
   );
 }

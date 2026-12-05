@@ -106,7 +106,7 @@ export default async function AdminOrdersPage() {
     console.error("Failed to query live orders:", err);
   }
 
-  const displayOrders = liveOrders.length > 0 ? liveOrders : sampleOrders;
+  const displayOrders = liveOrders;
 
   return (
     <div className="space-y-6">

@@ -1,14 +1,12 @@
 import { requireAdmin } from "@/lib/permissions";
 import { formatPrice } from "@/lib/utils";
+import { getAdminDashboardStats } from "@/services/dashboard.service";
 import {
-  BarChart3,
   TrendingUp,
   DollarSign,
   ShoppingCart,
   Users,
-  Package,
   Calendar,
-  ArrowUpRight,
   MapPin,
   PieChart,
 } from "lucide-react";
@@ -17,23 +15,37 @@ import { OrdersStatusChart } from "@/components/admin/OrdersStatusChart";
 
 export const instant = false;
 
-const regionalData = [
-  { state: "Lagos Metro", percentage: 58, orders: 142, revenue: 312000000 },
-  { state: "Abuja (FCT)", percentage: 22, orders: 54, revenue: 118800000 },
-  { state: "Rivers (Port Harcourt)", percentage: 9, orders: 22, revenue: 48600000 },
-  { state: "Oyo (Ibadan)", percentage: 6, orders: 15, revenue: 32400000 },
-  { state: "Other Nigerian States", percentage: 5, orders: 12, revenue: 27000000 },
-];
-
-const categorySales = [
-  { name: "Herbal Extracts & Powders", share: 42, units: 184, amount: 225000000 },
-  { name: "Natural Wellness Teas", share: 26, units: 115, amount: 140000000 },
-  { name: "Pure Botanical Oils", share: 18, units: 82, amount: 96000000 },
-  { name: "Organic Body & Balms", share: 14, units: 64, amount: 77800000 },
-];
-
 export default async function AdminAnalyticsPage() {
   await requireAdmin();
+
+  const stats = await getAdminDashboardStats().catch(() => ({
+    grossRevenueKobo: 0,
+    netSalesKobo: 0,
+    last30DaysRevenueKobo: 0,
+    last30DaysAovKobo: 0,
+    totalOrders: 0,
+    averageOrderValueKobo: 0,
+    unitsSold: 0,
+    activeCustomers: 0,
+    repeatCustomerPercent: 0,
+    pendingDispatchCount: 0,
+    paystackTotalKobo: 0,
+    opayTotalKobo: 0,
+    fulfillmentCounts: {
+      confirmed: 0,
+      processing: 0,
+      shipped: 0,
+      delivered: 0,
+    },
+    dailyRevenue: [],
+    regionalSales: [],
+    categorySales: [],
+    recentOrders: [],
+    topProducts: [],
+    lowStockProducts: [],
+    totalActiveProducts: 0,
+    recentAuditLogs: [],
+  }));
 
   return (
     <div className="space-y-8">
@@ -44,10 +56,10 @@ export default async function AdminAnalyticsPage() {
             Executive Analytics
           </span>
           <h1 className="mt-1 text-2xl font-bold text-charcoal font-heading">
-            Sales, Revenue & Growth Metrics
+            Sales, Revenue &amp; Growth Metrics
           </h1>
           <p className="text-xs text-muted-grey">
-            Comprehensive business performance across sales channels, Nigerian regions, and botanical categories.
+            Live business performance across sales channels, Nigerian regions, and botanical categories.
           </p>
         </div>
 
@@ -70,47 +82,44 @@ export default async function AdminAnalyticsPage() {
           </div>
           <div>
             <p className="text-2xl font-bold text-charcoal font-heading">
-              {formatPrice(538800000)}
+              {formatPrice(stats.last30DaysRevenueKobo)}
             </p>
-            <p className="mt-1 flex items-center text-[11px] font-semibold text-emerald-700">
-              <ArrowUpRight className="h-3 w-3 mr-0.5" />
-              +18.4% vs previous 30d
+            <p className="mt-1 text-[11px] font-medium text-muted-grey">
+              All-time: {formatPrice(stats.grossRevenueKobo)}
             </p>
           </div>
         </div>
 
         <div className="rounded-2xl border border-light-border bg-white p-5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between text-muted-grey">
-            <span className="text-xs font-medium">Average Order Value (AOV)</span>
+            <span className="text-xs font-medium">Average Order Value (30d)</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage/60 text-forest">
               <TrendingUp className="h-4 w-4" />
             </span>
           </div>
           <div>
             <p className="text-2xl font-bold text-charcoal font-heading">
-              {formatPrice(2200000)}
+              {formatPrice(stats.last30DaysAovKobo)}
             </p>
-            <p className="mt-1 flex items-center text-[11px] font-semibold text-emerald-700">
-              <ArrowUpRight className="h-3 w-3 mr-0.5" />
-              +6.2% basket expansion
+            <p className="mt-1 text-[11px] font-medium text-muted-grey">
+              All-time AOV: {formatPrice(stats.averageOrderValueKobo)}
             </p>
           </div>
         </div>
 
         <div className="rounded-2xl border border-light-border bg-white p-5 shadow-2xs space-y-3">
           <div className="flex items-center justify-between text-muted-grey">
-            <span className="text-xs font-medium">Checkout Conversion</span>
+            <span className="text-xs font-medium">Total Orders &amp; Units</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage/60 text-forest">
               <ShoppingCart className="h-4 w-4" />
             </span>
           </div>
           <div>
             <p className="text-2xl font-bold text-charcoal font-heading">
-              3.85%
+              {stats.totalOrders}
             </p>
-            <p className="mt-1 flex items-center text-[11px] font-semibold text-emerald-700">
-              <ArrowUpRight className="h-3 w-3 mr-0.5" />
-              +0.6% checkout completion
+            <p className="mt-1 text-[11px] font-medium text-muted-grey">
+              {stats.unitsSold} botanical units sold
             </p>
           </div>
         </div>
@@ -124,10 +133,10 @@ export default async function AdminAnalyticsPage() {
           </div>
           <div>
             <p className="text-2xl font-bold text-charcoal font-heading">
-              41.2%
+              {stats.repeatCustomerPercent}%
             </p>
             <p className="mt-1 text-[11px] text-muted-grey">
-              High botanical wellness loyalty
+              {stats.activeCustomers} registered customers
             </p>
           </div>
         </div>
@@ -140,15 +149,15 @@ export default async function AdminAnalyticsPage() {
           <div className="flex items-center justify-between border-b border-light-border pb-3">
             <div>
               <h2 className="text-base font-bold text-charcoal font-heading">
-                Revenue Trajectory
+                Revenue Trajectory (Last 7 Days)
               </h2>
               <p className="text-xs text-muted-grey">
-                Daily settled income through Paystack & OPay
+                Daily settled income through Paystack &amp; OPay
               </p>
             </div>
-            <span className="text-xs font-bold text-forest">Verified In-Flow</span>
+            <span className="text-xs font-bold text-forest">Live Neon DB</span>
           </div>
-          <RevenueChart />
+          <RevenueChart data={stats.dailyRevenue} />
         </div>
 
         {/* Fulfilment Distribution */}
@@ -158,10 +167,10 @@ export default async function AdminAnalyticsPage() {
               Fulfilment Velocity
             </h2>
             <p className="text-xs text-muted-grey">
-              Real-time packaging & dispatch queue
+              Real-time packaging &amp; dispatch queue
             </p>
           </div>
-          <OrdersStatusChart />
+          <OrdersStatusChart counts={stats.fulfillmentCounts} />
         </div>
       </div>
 
@@ -181,27 +190,33 @@ export default async function AdminAnalyticsPage() {
             </div>
           </div>
 
-          <div className="space-y-4">
-            {regionalData.map((reg) => (
-              <div key={reg.state} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-charcoal">{reg.state}</span>
-                  <span className="text-forest font-bold">
-                    {reg.percentage}% ({formatPrice(reg.revenue)})
-                  </span>
+          {stats.regionalSales.length === 0 ? (
+            <p className="py-8 text-center text-xs text-muted-grey">
+              No order destinations recorded yet.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {stats.regionalSales.map((reg) => (
+                <div key={reg.state} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-charcoal">{reg.state}</span>
+                    <span className="text-forest font-bold">
+                      {reg.percentage}% ({formatPrice(reg.revenueKobo)})
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-cream">
+                    <div
+                      className="h-full rounded-full bg-forest transition-all"
+                      style={{ width: `${reg.percentage}%` }}
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-grey">
+                    {reg.orders} {reg.orders === 1 ? "order" : "orders"} recorded
+                  </p>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-cream">
-                  <div
-                    className="h-full rounded-full bg-forest transition-all"
-                    style={{ width: `${reg.percentage}%` }}
-                  />
-                </div>
-                <p className="text-[10px] text-muted-grey">
-                  {reg.orders} verified orders dispatched
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Category Contribution */}
@@ -218,31 +233,37 @@ export default async function AdminAnalyticsPage() {
             </div>
           </div>
 
-          <div className="space-y-4">
-            {categorySales.map((cat) => (
-              <div
-                key={cat.name}
-                className="flex items-center justify-between rounded-xl border border-light-border bg-cream/30 p-3.5"
-              >
-                <div>
-                  <p className="text-xs font-bold text-charcoal font-heading">
-                    {cat.name}
-                  </p>
-                  <p className="text-[11px] text-muted-grey">
-                    {cat.units} packaged units sold
-                  </p>
+          {stats.categorySales.length === 0 ? (
+            <p className="py-8 text-center text-xs text-muted-grey">
+              No category sales data recorded yet.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {stats.categorySales.map((cat) => (
+                <div
+                  key={cat.name}
+                  className="flex items-center justify-between rounded-xl border border-light-border bg-cream/30 p-3.5"
+                >
+                  <div>
+                    <p className="text-xs font-bold text-charcoal font-heading">
+                      {cat.name}
+                    </p>
+                    <p className="text-[11px] text-muted-grey">
+                      {cat.units} packaged units sold
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs font-bold text-forest font-mono">
+                      {formatPrice(cat.amountKobo)}
+                    </p>
+                    <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-deep-forest">
+                      {cat.share}% share
+                    </span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs font-bold text-forest font-mono">
-                    {formatPrice(cat.amount)}
-                  </p>
-                  <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-deep-forest">
-                    {cat.share}% share
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

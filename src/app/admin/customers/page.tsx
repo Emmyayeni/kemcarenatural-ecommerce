@@ -98,8 +98,7 @@ export default async function AdminCustomersPage() {
     console.error("Failed to load live customers:", err);
   }
 
-  const displayCustomers =
-    liveCustomers.length > 0 ? liveCustomers : sampleCustomers;
+  const displayCustomers = liveCustomers;
 
   return (
     <div className="space-y-6">

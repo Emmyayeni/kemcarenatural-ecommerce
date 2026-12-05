@@ -5,6 +5,8 @@ import {
   payments,
   users,
   products,
+  productCategories,
+  categories,
   inventory,
   auditLogs,
 } from "@/db/schema";
@@ -13,6 +15,8 @@ import { desc, eq, sql } from "drizzle-orm";
 export interface AdminDashboardStats {
   grossRevenueKobo: number;
   netSalesKobo: number;
+  last30DaysRevenueKobo: number;
+  last30DaysAovKobo: number;
   totalOrders: number;
   averageOrderValueKobo: number;
   unitsSold: number;
@@ -27,6 +31,22 @@ export interface AdminDashboardStats {
     shipped: number;
     delivered: number;
   };
+  dailyRevenue: Array<{
+    name: string;
+    revenue: number; // Naira
+  }>;
+  regionalSales: Array<{
+    state: string;
+    percentage: number;
+    orders: number;
+    revenueKobo: number;
+  }>;
+  categorySales: Array<{
+    name: string;
+    share: number;
+    units: number;
+    amountKobo: number;
+  }>;
   recentOrders: Array<{
     id: string;
     orderNumber: string;
@@ -64,6 +84,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     allPayments,
     customerCountRows,
     productRows,
+    productCategoryRows,
+    categoryRows,
     recentLogs,
   ] = await Promise.all([
     db
@@ -84,6 +106,7 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       .orderBy(desc(orders.createdAt)),
     db
       .select({
+        orderId: orderItems.orderId,
         productId: orderItems.productId,
         quantity: orderItems.quantity,
         lineTotal: orderItems.lineTotal,
@@ -114,6 +137,18 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
       .leftJoin(inventory, eq(inventory.productId, products.id)),
     db
       .select({
+        productId: productCategories.productId,
+        categoryId: productCategories.categoryId,
+      })
+      .from(productCategories),
+    db
+      .select({
+        id: categories.id,
+        name: categories.name,
+      })
+      .from(categories),
+    db
+      .select({
         action: auditLogs.action,
         resourceType: auditLogs.resourceType,
         createdAt: auditLogs.createdAt,
@@ -129,6 +164,21 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     (s, o) => s + Math.max(0, o.subtotal - o.discountAmount),
     0
   );
+
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const paidLast30 = paidOrders.filter(
+    (o) => new Date(o.createdAt) >= thirtyDaysAgo
+  );
+  const last30DaysRevenueKobo = paidLast30.reduce(
+    (s, o) => s + o.totalAmount,
+    0
+  );
+  const last30DaysAovKobo =
+    paidLast30.length > 0
+      ? Math.round(last30DaysRevenueKobo / paidLast30.length)
+      : 0;
+
   const totalOrders = allOrders.length;
   const averageOrderValueKobo =
     paidOrders.length > 0 ? Math.round(grossRevenueKobo / paidOrders.length) : 0;
@@ -170,6 +220,95 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     shipped: allOrders.filter((o) => o.fulfilmentStatus === "SHIPPED").length,
     delivered: allOrders.filter((o) => o.fulfilmentStatus === "DELIVERED").length,
   };
+
+  // Daily revenue for last 7 days (in Naira)
+  const dayBuckets = new Map<string, number>();
+  const dayLabels: string[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+    dayBuckets.set(key, 0);
+    dayLabels.push(key);
+    void label;
+  }
+  for (const o of paidOrders) {
+    const key = new Date(o.createdAt).toISOString().slice(0, 10);
+    if (dayBuckets.has(key)) {
+      dayBuckets.set(key, (dayBuckets.get(key) ?? 0) + Math.round(o.totalAmount / 100));
+    }
+  }
+  const dailyRevenue = dayLabels.map((key) => ({
+    name: new Date(`${key}T00:00:00Z`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }),
+    revenue: dayBuckets.get(key) ?? 0,
+  }));
+
+  // Regional sales by state
+  const regionMap = new Map<string, { orders: number; revenueKobo: number }>();
+  for (const o of allOrders) {
+    const addr = (o.shippingAddress || {}) as { state?: string };
+    const stateName = addr.state?.trim() || "Nigeria";
+    const prev = regionMap.get(stateName) ?? { orders: 0, revenueKobo: 0 };
+    regionMap.set(stateName, {
+      orders: prev.orders + 1,
+      revenueKobo:
+        prev.revenueKobo + (o.paymentStatus === "PAID" ? o.totalAmount : 0),
+    });
+  }
+  const regionalSales = Array.from(regionMap.entries())
+    .map(([state, data]) => ({
+      state,
+      orders: data.orders,
+      revenueKobo: data.revenueKobo,
+      percentage:
+        totalOrders > 0 ? Math.round((data.orders / totalOrders) * 100) : 0,
+    }))
+    .sort((a, b) => b.orders - a.orders)
+    .slice(0, 5);
+
+  // Category sales
+  const catNameById = new Map(categoryRows.map((c) => [c.id, c.name]));
+  const catByProductId = new Map<string, string>();
+  for (const pc of productCategoryRows) {
+    if (!catByProductId.has(pc.productId)) {
+      const catName = catNameById.get(pc.categoryId);
+      if (catName) catByProductId.set(pc.productId, catName);
+    }
+  }
+  const catAgg = new Map<string, { units: number; amountKobo: number }>();
+  for (const item of allOrderItems) {
+    const catName =
+      (item.productId && catByProductId.get(item.productId)) ||
+      "Natural Wellness";
+    const prev = catAgg.get(catName) ?? { units: 0, amountKobo: 0 };
+    catAgg.set(catName, {
+      units: prev.units + item.quantity,
+      amountKobo: prev.amountKobo + item.lineTotal,
+    });
+  }
+  const totalCatAmount = Array.from(catAgg.values()).reduce(
+    (s, v) => s + v.amountKobo,
+    0
+  );
+  const categorySales = Array.from(catAgg.entries())
+    .map(([name, data]) => ({
+      name,
+      units: data.units,
+      amountKobo: data.amountKobo,
+      share:
+        totalCatAmount > 0
+          ? Math.round((data.amountKobo / totalCatAmount) * 100)
+          : 0,
+    }))
+    .sort((a, b) => b.amountKobo - a.amountKobo);
 
   const recentOrders = allOrders.slice(0, 5).map((o) => {
     const addr = (o.shippingAddress || {}) as { city?: string; state?: string };
@@ -231,6 +370,8 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
   return {
     grossRevenueKobo,
     netSalesKobo,
+    last30DaysRevenueKobo,
+    last30DaysAovKobo,
     totalOrders,
     averageOrderValueKobo,
     unitsSold,
@@ -240,6 +381,9 @@ export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
     paystackTotalKobo,
     opayTotalKobo,
     fulfillmentCounts,
+    dailyRevenue,
+    regionalSales,
+    categorySales,
     recentOrders,
     topProducts,
     lowStockProducts,
