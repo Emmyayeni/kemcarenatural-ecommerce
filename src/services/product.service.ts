@@ -1,7 +1,13 @@
 "use server";
 
 import { db } from "@/db";
-import { products, productImages, categories, inventory } from "@/db/schema";
+import {
+  products,
+  productImages,
+  productCategories,
+  categories,
+  inventory,
+} from "@/db/schema";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
 import { requireAdmin } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
@@ -66,8 +72,8 @@ export interface CreateProductInput {
   directions?: string;
   benefits?: string;
   basePrice: number; // Kobo
-  salePrice?: number; // Kobo
-  costPrice?: number; // Kobo
+  salePrice?: number | null; // Kobo
+  costPrice?: number | null; // Kobo
   isPublished: boolean;
   isFeatured: boolean;
   imageUrl?: string;
@@ -109,6 +115,13 @@ export async function createProduct(input: CreateProductInput): Promise<{
         })
         .returning({ id: products.id });
 
+      if (input.categoryId) {
+        await tx.insert(productCategories).values({
+          productId: product.id,
+          categoryId: input.categoryId,
+        });
+      }
+
       if (input.imageUrl) {
         await tx.insert(productImages).values({
           productId: product.id,
@@ -134,6 +147,7 @@ export async function createProduct(input: CreateProductInput): Promise<{
 
     revalidatePath("/admin/products");
     revalidatePath("/shop");
+    revalidatePath("/");
 
     return { success: true, productId: result.id };
   } catch (err) {
@@ -146,6 +160,23 @@ export async function createProduct(input: CreateProductInput): Promise<{
   }
 }
 
+export async function getProductByIdAdmin(productId: string) {
+  await requireAdmin();
+
+  return db.query.products.findFirst({
+    where: eq(products.id, productId),
+    with: {
+      images: {
+        orderBy: (img, { asc }) => [asc(img.displayOrder)],
+      },
+      inventory: true,
+      productCategories: {
+        with: { category: true },
+      },
+    },
+  });
+}
+
 export async function updateProduct(
   productId: string,
   input: Partial<CreateProductInput>
@@ -153,55 +184,144 @@ export async function updateProduct(
   await requireAdmin();
 
   try {
-    await db
-      .update(products)
-      .set({
-        ...(input.name && {
-          name: input.name,
-          slug: slugify(input.name),
-        }),
-        ...(input.sku && { sku: input.sku }),
-        ...(input.shortDescription !== undefined && {
-          shortDescription: input.shortDescription,
-        }),
-        ...(input.description !== undefined && {
-          description: input.description,
-        }),
-        ...(input.ingredients !== undefined && {
-          ingredients: input.ingredients,
-        }),
-        ...(input.directions !== undefined && {
-          directions: input.directions,
-        }),
-        ...(input.benefits !== undefined && { benefits: input.benefits }),
-        ...(input.basePrice !== undefined && { basePrice: input.basePrice }),
-        ...(input.salePrice !== undefined && {
-          salePrice: input.salePrice,
-        }),
-        ...(input.costPrice !== undefined && {
-          costPrice: input.costPrice,
-        }),
-        ...(input.isPublished !== undefined && {
-          isPublished: input.isPublished,
-        }),
-        ...(input.isFeatured !== undefined && {
-          isFeatured: input.isFeatured,
-        }),
-        ...(input.metaTitle !== undefined && { metaTitle: input.metaTitle }),
-        ...(input.metaDescription !== undefined && {
-          metaDescription: input.metaDescription,
-        }),
-        updatedAt: new Date(),
-      })
-      .where(eq(products.id, productId));
+    await db.transaction(async (tx) => {
+      await tx
+        .update(products)
+        .set({
+          ...(input.name && {
+            name: input.name,
+            slug: slugify(input.name),
+          }),
+          ...(input.sku && { sku: input.sku }),
+          ...(input.shortDescription !== undefined && {
+            shortDescription: input.shortDescription,
+          }),
+          ...(input.description !== undefined && {
+            description: input.description,
+          }),
+          ...(input.ingredients !== undefined && {
+            ingredients: input.ingredients,
+          }),
+          ...(input.directions !== undefined && {
+            directions: input.directions,
+          }),
+          ...(input.benefits !== undefined && { benefits: input.benefits }),
+          ...(input.basePrice !== undefined && { basePrice: input.basePrice }),
+          ...(input.salePrice !== undefined && {
+            salePrice: input.salePrice,
+          }),
+          ...(input.costPrice !== undefined && {
+            costPrice: input.costPrice,
+          }),
+          ...(input.isPublished !== undefined && {
+            isPublished: input.isPublished,
+          }),
+          ...(input.isFeatured !== undefined && {
+            isFeatured: input.isFeatured,
+          }),
+          ...(input.metaTitle !== undefined && { metaTitle: input.metaTitle }),
+          ...(input.metaDescription !== undefined && {
+            metaDescription: input.metaDescription,
+          }),
+          updatedAt: new Date(),
+        })
+        .where(eq(products.id, productId));
+
+      if (input.categoryId !== undefined) {
+        await tx
+          .delete(productCategories)
+          .where(eq(productCategories.productId, productId));
+        if (input.categoryId) {
+          await tx.insert(productCategories).values({
+            productId,
+            categoryId: input.categoryId,
+          });
+        }
+      }
+
+      if (input.imageUrl !== undefined) {
+        const existingImages = await tx
+          .select()
+          .from(productImages)
+          .where(eq(productImages.productId, productId));
+
+        if (input.imageUrl) {
+          if (existingImages.length > 0) {
+            await tx
+              .update(productImages)
+              .set({
+                url: input.imageUrl,
+                altText: input.name || existingImages[0].altText,
+              })
+              .where(eq(productImages.id, existingImages[0].id));
+          } else {
+            await tx.insert(productImages).values({
+              productId,
+              url: input.imageUrl,
+              altText: input.name ?? "Product image",
+              displayOrder: 0,
+              isPrimary: true,
+            });
+          }
+        }
+      }
+
+      if (
+        input.initialStock !== undefined ||
+        input.lowStockThreshold !== undefined
+      ) {
+        await tx
+          .update(inventory)
+          .set({
+            ...(input.initialStock !== undefined && {
+              physicalStock: input.initialStock,
+              availableQuantity: input.initialStock,
+            }),
+            ...(input.lowStockThreshold !== undefined && {
+              lowStockThreshold: input.lowStockThreshold,
+            }),
+            updatedAt: new Date(),
+          })
+          .where(eq(inventory.productId, productId));
+      }
+    });
 
     revalidatePath("/admin/products");
+    revalidatePath(`/admin/products/${productId}`);
     revalidatePath("/shop");
+    revalidatePath("/");
 
     return { success: true };
   } catch (err) {
     console.error("updateProduct error:", err);
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    if (msg.includes("unique")) {
+      return {
+        success: false,
+        error: "A product with that name or SKU already exists.",
+      };
+    }
     return { success: false, error: "Failed to update product." };
+  }
+}
+
+export async function deleteProduct(
+  productId: string
+): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin();
+
+  try {
+    await db.delete(products).where(eq(products.id, productId));
+    revalidatePath("/admin/products");
+    revalidatePath("/shop");
+    revalidatePath("/");
+    return { success: true };
+  } catch (err) {
+    console.error("deleteProduct error:", err);
+    return {
+      success: false,
+      error: "Failed to delete product. It may be referenced by existing orders.",
+    };
   }
 }
 

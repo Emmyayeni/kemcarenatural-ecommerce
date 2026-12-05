@@ -2,9 +2,13 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Search, Eye, CheckCircle2, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, Eye, CheckCircle2, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { toggleProductPublish } from "@/services/product.service";
+import {
+  toggleProductPublish,
+  deleteProduct,
+} from "@/services/product.service";
 
 export interface AdminProductRow {
   id: string;
@@ -27,10 +31,12 @@ export function ProductsTableClient({
 }: {
   products: AdminProductRow[];
 }) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();
@@ -63,8 +69,25 @@ export function ProductsTableClient({
     setTogglingId(p.id);
     try {
       await toggleProductPublish(p.id, p.status !== "PUBLISHED");
+      router.refresh();
     } finally {
       setTogglingId(null);
+    }
+  };
+
+  const handleDelete = async (p: AdminProductRow) => {
+    if (!p.isLive) return;
+    if (!window.confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+    setDeletingId(p.id);
+    try {
+      const res = await deleteProduct(p.id);
+      if (!res.success && res.error) {
+        alert(res.error);
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -190,23 +213,41 @@ export function ProductsTableClient({
                           </Link>
                         )}
                         {p.isLive && (
-                          <button
-                            type="button"
-                            disabled={togglingId === p.id}
-                            onClick={() => handleTogglePublish(p)}
-                            className="rounded-lg p-1.5 text-muted-grey hover:bg-cream hover:text-charcoal disabled:opacity-50"
-                            title={
-                              p.status === "PUBLISHED"
-                                ? "Unpublish (Move to Draft)"
-                                : "Publish to Storefront"
-                            }
-                          >
-                            {p.status === "PUBLISHED" ? (
-                              <EyeOff className="h-3.5 w-3.5" />
-                            ) : (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-forest" />
-                            )}
-                          </button>
+                          <>
+                            <Link
+                              href={`/admin/products/${p.id}`}
+                              className="rounded-lg p-1.5 text-muted-grey hover:bg-cream hover:text-forest"
+                              title="Edit Product"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Link>
+                            <button
+                              type="button"
+                              disabled={togglingId === p.id}
+                              onClick={() => handleTogglePublish(p)}
+                              className="rounded-lg p-1.5 text-muted-grey hover:bg-cream hover:text-charcoal disabled:opacity-50"
+                              title={
+                                p.status === "PUBLISHED"
+                                  ? "Unpublish (Move to Draft)"
+                                  : "Publish to Storefront"
+                              }
+                            >
+                              {p.status === "PUBLISHED" ? (
+                                <EyeOff className="h-3.5 w-3.5" />
+                              ) : (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-forest" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === p.id}
+                              onClick={() => handleDelete(p)}
+                              className="rounded-lg p-1.5 text-muted-grey hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              title="Delete Product"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>

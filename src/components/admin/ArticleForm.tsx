@@ -3,23 +3,61 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save, FileText, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createArticle, CreateArticleInput } from "@/services/blog.service";
+import {
+  createArticle,
+  updateArticle,
+  CreateArticleInput,
+} from "@/services/blog.service";
 
-export function ArticleForm() {
+interface ArticleCategoryOption {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface ArticleFormInitialData {
+  id: string;
+  title: string;
+  excerpt?: string | null;
+  content: string;
+  featuredImage?: string | null;
+  categoryId?: string | null;
+  status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED";
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+}
+
+export function ArticleForm({
+  categories = [],
+  initialData,
+}: {
+  categories?: ArticleCategoryOption[];
+  initialData?: ArticleFormInitialData;
+}) {
+  const isEditing = Boolean(initialData);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [title, setTitle] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [content, setContent] = useState("");
-  const [featuredImage, setFeaturedImage] = useState("");
-  const [status, setStatus] = useState<"DRAFT" | "PUBLISHED">("PUBLISHED");
-  const [metaTitle, setMetaTitle] = useState("");
-  const [metaDescription, setMetaDescription] = useState("");
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [excerpt, setExcerpt] = useState(initialData?.excerpt ?? "");
+  const [content, setContent] = useState(initialData?.content ?? "");
+  const [featuredImage, setFeaturedImage] = useState(
+    initialData?.featuredImage ?? ""
+  );
+  const [categoryId, setCategoryId] = useState(
+    initialData?.categoryId ?? categories[0]?.id ?? ""
+  );
+  const [status, setStatus] = useState<"DRAFT" | "PUBLISHED">(
+    initialData?.status === "DRAFT" ? "DRAFT" : "PUBLISHED"
+  );
+  const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle ?? "");
+  const [metaDescription, setMetaDescription] = useState(
+    initialData?.metaDescription ?? ""
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,15 +81,22 @@ export function ArticleForm() {
         excerpt: excerpt.trim() || undefined,
         content: content.trim(),
         featuredImage: featuredImage.trim() || undefined,
+        categoryId: categoryId || null,
         status,
         metaTitle: metaTitle.trim() || undefined,
         metaDescription: metaDescription.trim() || undefined,
       };
 
-      const res = await createArticle(payload);
+      const res =
+        isEditing && initialData
+          ? await updateArticle(initialData.id, payload)
+          : await createArticle(payload);
 
       if (!res.success) {
-        setError(res.error || "Failed to create article.");
+        setError(
+          res.error ||
+            (isEditing ? "Failed to update article." : "Failed to create article.")
+        );
         setIsSubmitting(false);
         return;
       }
@@ -77,10 +122,12 @@ export function ArticleForm() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-charcoal font-heading">
-              Write Journal Article
+              {isEditing ? "Edit Journal Article" : "Write Journal Article"}
             </h1>
             <p className="text-xs text-muted-grey">
-              Educate customers on Nigerian botanical remedies, usage rituals, and wellness science.
+              {isEditing
+                ? "Refine article copy, category, hero image, and publishing state."
+                : "Educate customers on Nigerian botanical remedies, usage rituals, and wellness science."}
             </p>
           </div>
         </div>
@@ -98,7 +145,13 @@ export function ArticleForm() {
             className="gap-2 shadow-xs"
           >
             <Save className="h-3.5 w-3.5" />
-            {isSubmitting ? "Publishing..." : status === "PUBLISHED" ? "Publish Article" : "Save Draft"}
+            {isSubmitting
+              ? "Saving..."
+              : isEditing
+              ? "Update Article"
+              : status === "PUBLISHED"
+              ? "Publish Article"
+              : "Save Draft"}
           </Button>
         </div>
       </div>
@@ -138,10 +191,30 @@ export function ArticleForm() {
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold uppercase text-charcoal/70">
-              Featured Hero Image URL
-            </label>
+            {categories.length > 0 && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  Journal Category
+                </label>
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
+                >
+                  <option value="">Uncategorized</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold uppercase text-charcoal/70">
+                Featured Hero Image URL
+              </label>
             <Input
               placeholder="https://images.unsplash.com/... or /images/..."
               value={featuredImage}

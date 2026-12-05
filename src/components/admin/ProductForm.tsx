@@ -6,7 +6,11 @@ import Link from "next/link";
 import { ArrowLeft, Save, Sparkles, Upload, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createProduct, CreateProductInput } from "@/services/product.service";
+import {
+  createProduct,
+  updateProduct,
+  CreateProductInput,
+} from "@/services/product.service";
 
 interface CategoryOption {
   id: string;
@@ -14,34 +18,79 @@ interface CategoryOption {
   slug: string;
 }
 
+export interface ProductFormInitialData {
+  id: string;
+  name: string;
+  sku: string;
+  categoryId?: string | null;
+  shortDescription?: string | null;
+  description?: string | null;
+  ingredients?: string | null;
+  directions?: string | null;
+  benefits?: string | null;
+  basePrice: number;
+  salePrice?: number | null;
+  costPrice?: number | null;
+  initialStock: number;
+  lowStockThreshold: number;
+  imageUrl?: string | null;
+  isPublished: boolean;
+  isFeatured: boolean;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+}
+
 export function ProductForm({
   categories = [],
+  initialData,
 }: {
   categories: CategoryOption[];
+  initialData?: ProductFormInitialData;
 }) {
+  const isEditing = Boolean(initialData);
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Form State
-  const [name, setName] = useState("");
-  const [sku, setSku] = useState("");
-  const [categoryId, setCategoryId] = useState(categories[0]?.id || "");
-  const [shortDescription, setShortDescription] = useState("");
-  const [description, setDescription] = useState("");
-  const [ingredients, setIngredients] = useState("");
-  const [directions, setDirections] = useState("");
-  const [benefits, setBenefits] = useState("");
-  const [priceNaira, setPriceNaira] = useState("");
-  const [salePriceNaira, setSalePriceNaira] = useState("");
-  const [costPriceNaira, setCostPriceNaira] = useState("");
-  const [initialStock, setInitialStock] = useState("50");
-  const [lowStockThreshold, setLowStockThreshold] = useState("10");
-  const [imageUrl, setImageUrl] = useState("");
-  const [isPublished, setIsPublished] = useState(true);
-  const [isFeatured, setIsFeatured] = useState(false);
-  const [metaTitle, setMetaTitle] = useState("");
-  const [metaDescription, setMetaDescription] = useState("");
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [sku, setSku] = useState(initialData?.sku ?? "");
+  const [categoryId, setCategoryId] = useState(
+    initialData?.categoryId ?? categories[0]?.id ?? ""
+  );
+  const [shortDescription, setShortDescription] = useState(
+    initialData?.shortDescription ?? ""
+  );
+  const [description, setDescription] = useState(initialData?.description ?? "");
+  const [ingredients, setIngredients] = useState(initialData?.ingredients ?? "");
+  const [directions, setDirections] = useState(initialData?.directions ?? "");
+  const [benefits, setBenefits] = useState(initialData?.benefits ?? "");
+  const [priceNaira, setPriceNaira] = useState(
+    initialData ? String(initialData.basePrice / 100) : ""
+  );
+  const [salePriceNaira, setSalePriceNaira] = useState(
+    initialData?.salePrice ? String(initialData.salePrice / 100) : ""
+  );
+  const [costPriceNaira, setCostPriceNaira] = useState(
+    initialData?.costPrice ? String(initialData.costPrice / 100) : ""
+  );
+  const [initialStock, setInitialStock] = useState(
+    initialData ? String(initialData.initialStock) : "50"
+  );
+  const [lowStockThreshold, setLowStockThreshold] = useState(
+    initialData ? String(initialData.lowStockThreshold) : "10"
+  );
+  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl ?? "");
+  const [isPublished, setIsPublished] = useState(
+    initialData?.isPublished ?? true
+  );
+  const [isFeatured, setIsFeatured] = useState(
+    initialData?.isFeatured ?? false
+  );
+  const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle ?? "");
+  const [metaDescription, setMetaDescription] = useState(
+    initialData?.metaDescription ?? ""
+  );
 
   // Auto-generate SKU when name changes if SKU is empty
   const handleNameChange = (val: string) => {
@@ -71,10 +120,14 @@ export function ProductForm({
 
     const salePriceKobo = salePriceNaira
       ? Math.round(parseFloat(salePriceNaira) * 100)
+      : isEditing
+      ? null
       : undefined;
 
     const costPriceKobo = costPriceNaira
       ? Math.round(parseFloat(costPriceNaira) * 100)
+      : isEditing
+      ? null
       : undefined;
 
     setIsSubmitting(true);
@@ -101,10 +154,15 @@ export function ProductForm({
         metaDescription: metaDescription || undefined,
       };
 
-      const res = await createProduct(payload);
+      const res = isEditing && initialData
+        ? await updateProduct(initialData.id, payload)
+        : await createProduct(payload);
 
       if (!res.success) {
-        setError(res.error || "Failed to create product.");
+        setError(
+          res.error ||
+            (isEditing ? "Failed to update product." : "Failed to create product.")
+        );
         setIsSubmitting(false);
         return;
       }
@@ -130,10 +188,12 @@ export function ProductForm({
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-charcoal font-heading">
-              New Botanical Product
+              {isEditing ? "Edit Botanical Product" : "New Botanical Product"}
             </h1>
             <p className="text-xs text-muted-grey">
-              Add a new formulation or remedy to the apothecary catalogue.
+              {isEditing
+                ? "Update formulation details, pricing, stock, and visibility."
+                : "Add a new formulation or remedy to the apothecary catalogue."}
             </p>
           </div>
         </div>
@@ -151,7 +211,11 @@ export function ProductForm({
             className="gap-2 shadow-xs"
           >
             <Save className="h-3.5 w-3.5" />
-            {isSubmitting ? "Saving Product..." : "Save Product"}
+            {isSubmitting
+              ? "Saving..."
+              : isEditing
+              ? "Update Product"
+              : "Save Product"}
           </Button>
         </div>
       </div>
