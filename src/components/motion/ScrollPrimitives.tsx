@@ -98,6 +98,27 @@ export function ExpandingVisual({
       }
     );
 
+    mm.add(
+      "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        gsap.fromTo(
+          el,
+          { y: 12, scale: 0.99 },
+          {
+            y: 0,
+            scale: 1,
+            duration: 0.65,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              once: true,
+            },
+          }
+        );
+      }
+    );
+
     return () => mm.revert();
   }, []);
 
@@ -137,6 +158,26 @@ export function ParallaxLayer({
             scrub: true,
           },
         });
+      }
+    );
+
+    mm.add(
+      "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        gsap.fromTo(
+          el,
+          { y: 8 },
+          {
+            y: 0,
+            duration: 0.55,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              once: true,
+            },
+          }
+        );
       }
     );
 

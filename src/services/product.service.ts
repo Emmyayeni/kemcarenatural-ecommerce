@@ -77,6 +77,7 @@ export interface CreateProductInput {
   isPublished: boolean;
   isFeatured: boolean;
   imageUrl?: string;
+  imageUrls?: string[];
   initialStock: number;
   lowStockThreshold: number;
   metaTitle?: string;
@@ -122,14 +123,17 @@ export async function createProduct(input: CreateProductInput): Promise<{
         });
       }
 
-      if (input.imageUrl) {
-        await tx.insert(productImages).values({
-          productId: product.id,
-          url: input.imageUrl,
-          altText: input.name,
-          displayOrder: 0,
-          isPrimary: true,
-        });
+      const imageUrls = input.imageUrls ?? (input.imageUrl ? [input.imageUrl] : []);
+      if (imageUrls.length > 0) {
+        await tx.insert(productImages).values(
+          imageUrls.map((url, displayOrder) => ({
+            productId: product.id,
+            url,
+            altText: input.name,
+            displayOrder,
+            isPrimary: displayOrder === 0,
+          }))
+        );
       }
 
       await tx.insert(inventory).values({
@@ -239,21 +243,36 @@ export async function updateProduct(
         }
       }
 
-      if (input.imageUrl !== undefined) {
-        const existingImages = await tx
+      if (input.imageUrls !== undefined) {
+        await tx.delete(productImages).where(eq(productImages.productId, productId));
+        if (input.imageUrls.length > 0) {
+          await tx.insert(productImages).values(
+            input.imageUrls.map((url, displayOrder) => ({
+              productId,
+              url,
+              altText: input.name ?? "Product image",
+              displayOrder,
+              isPrimary: displayOrder === 0,
+            }))
+          );
+        }
+      } else if (input.imageUrl !== undefined) {
+        const [existingImage] = await tx
           .select()
           .from(productImages)
-          .where(eq(productImages.productId, productId));
+          .where(eq(productImages.productId, productId))
+          .orderBy(productImages.displayOrder)
+          .limit(1);
 
         if (input.imageUrl) {
-          if (existingImages.length > 0) {
+          if (existingImage) {
             await tx
               .update(productImages)
               .set({
                 url: input.imageUrl,
-                altText: input.name || existingImages[0].altText,
+                altText: input.name || existingImage.altText,
               })
-              .where(eq(productImages.id, existingImages[0].id));
+              .where(eq(productImages.id, existingImage.id));
           } else {
             await tx.insert(productImages).values({
               productId,

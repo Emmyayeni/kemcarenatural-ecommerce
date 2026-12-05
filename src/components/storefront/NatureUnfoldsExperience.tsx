@@ -424,7 +424,15 @@ export function NatureUnfoldsExperience() {
           }
         );
 
+        let isActive = true;
+        const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+        document.fonts?.ready.then(() => {
+          if (isActive) ScrollTrigger.refresh();
+        });
+
         return () => {
+          isActive = false;
+          window.clearTimeout(refreshTimer);
           mobileTweens.forEach((t) => t.kill());
         };
       }

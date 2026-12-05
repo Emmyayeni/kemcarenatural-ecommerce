@@ -49,6 +49,7 @@ export default async function EditProductPage({
           initialStock: product.inventory?.availableQuantity ?? 0,
           lowStockThreshold: product.inventory?.lowStockThreshold ?? 10,
           imageUrl: product.images?.[0]?.url ?? "",
+          imageUrls: product.images.map((image) => image.url),
           isPublished: product.isPublished,
           isFeatured: product.isFeatured,
           metaTitle: product.metaTitle,

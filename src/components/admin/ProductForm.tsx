@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Save, Sparkles, Upload, Package } from "lucide-react";
@@ -34,6 +34,7 @@ export interface ProductFormInitialData {
   initialStock: number;
   lowStockThreshold: number;
   imageUrl?: string | null;
+  imageUrls?: string[];
   isPublished: boolean;
   isFeatured: boolean;
   metaTitle?: string | null;
@@ -49,7 +50,10 @@ export function ProductForm({
 }) {
   const isEditing = Boolean(initialData);
   const router = useRouter();
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   // Form State
@@ -80,7 +84,13 @@ export function ProductForm({
   const [lowStockThreshold, setLowStockThreshold] = useState(
     initialData ? String(initialData.lowStockThreshold) : "10"
   );
-  const [imageUrl, setImageUrl] = useState(initialData?.imageUrl ?? "");
+  const [imageUrls, setImageUrls] = useState(
+    initialData?.imageUrls?.length
+      ? initialData.imageUrls
+      : initialData?.imageUrl
+      ? [initialData.imageUrl]
+      : []
+  );
   const [isPublished, setIsPublished] = useState(
     initialData?.isPublished ?? true
   );
@@ -91,6 +101,53 @@ export function ProductForm({
   const [metaDescription, setMetaDescription] = useState(
     initialData?.metaDescription ?? ""
   );
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    setError(null);
+
+    if (files.length === 0) return;
+    if (files.length + imageUrls.length > 8) {
+      setError("A product can have up to 8 images.");
+      return;
+    }
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    const invalidFile = files.find(
+      (file) => !allowedTypes.includes(file.type) || file.size > 8 * 1024 * 1024
+    );
+    if (invalidFile) {
+      setError("Choose JPEG, PNG, WebP, or AVIF images smaller than 8 MB each.");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      for (const [index, file] of files.entries()) {
+        setUploadProgress(`Optimizing and uploading ${index + 1} of ${files.length}...`);
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch("/api/admin/products/images", {
+          method: "POST",
+          body: formData,
+        });
+        const result = await response.json();
+        if (!response.ok || typeof result.url !== "string") {
+          throw new Error(result.error || `Could not upload ${file.name}.`);
+        }
+        setImageUrls((current) => [...current, result.url]);
+      }
+    } catch (uploadError) {
+      setError(
+        uploadError instanceof Error
+          ? uploadError.message
+          : "Image upload failed. Please try again."
+      );
+    } finally {
+      setIsUploading(false);
+      setUploadProgress("");
+    }
+  };
 
   // Auto-generate SKU when name changes if SKU is empty
   const handleNameChange = (val: string) => {
@@ -147,7 +204,8 @@ export function ProductForm({
         costPrice: costPriceKobo,
         initialStock: parseInt(initialStock || "0", 10),
         lowStockThreshold: parseInt(lowStockThreshold || "5", 10),
-        imageUrl: imageUrl || undefined,
+        imageUrl: imageUrls[0] || undefined,
+        imageUrls,
         isPublished,
         isFeatured,
         metaTitle: metaTitle || undefined,
@@ -207,7 +265,7 @@ export function ProductForm({
           <Button
             type="submit"
             size="sm"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isUploading}
             className="gap-2 shadow-xs"
           >
             <Save className="h-3.5 w-3.5" />
@@ -365,29 +423,80 @@ export function ProductForm({
               </label>
               <Input
                 placeholder="https://images.unsplash.com/... or /images/products/..."
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
+                value={imageUrls[0] ?? ""}
+                onChange={(e) =>
+                  setImageUrls((current) => {
+                    const additionalImages = current.slice(1);
+                    return e.target.value
+                      ? [e.target.value, ...additionalImages]
+                      : additionalImages;
+                  })
+                }
               />
               <p className="text-[11px] text-muted-grey">
-                Direct image link or local image path in public assets.
+                Enter a direct link or select files to optimize and upload.
               </p>
             </div>
 
-            {imageUrl && (
-              <div className="mt-3 flex items-center gap-4 rounded-xl border border-light-border bg-cream/30 p-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imageUrl}
-                  alt="Preview"
-                  className="h-16 w-16 rounded-lg object-cover border border-light-border"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = "none";
-                  }}
-                />
-                <div className="text-xs">
-                  <p className="font-semibold text-charcoal">Image Preview</p>
-                  <p className="text-muted-grey truncate max-w-sm">{imageUrl}</p>
-                </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                multiple
+                className="sr-only"
+                disabled={isUploading || isSubmitting || imageUrls.length >= 8}
+                onChange={handleImageUpload}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                disabled={isUploading || isSubmitting || imageUrls.length >= 8}
+                onClick={() => imageInputRef.current?.click()}
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {isUploading ? "Uploading..." : "Upload images"}
+              </Button>
+              <span className="text-[11px] text-muted-grey">
+                {imageUrls.length}/8 images, up to 8 MB each
+              </span>
+              {uploadProgress && (
+                <span role="status" className="text-[11px] text-forest">
+                  {uploadProgress}
+                </span>
+              )}
+            </div>
+
+            {imageUrls.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {imageUrls.map((url, index) => (
+                  <div key={`${url}-${index}`} className="space-y-1.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Product image ${index + 1}`}
+                      className="aspect-square w-full rounded-lg border border-light-border object-cover"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[10px] text-muted-grey">
+                        {index === 0 ? "Primary" : `Image ${index + 1}`}
+                      </span>
+                      <button
+                        type="button"
+                        className="text-[10px] font-semibold text-red-600 hover:text-red-800"
+                        onClick={() =>
+                          setImageUrls((current) =>
+                            current.filter((_, imageIndex) => imageIndex !== index)
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>
