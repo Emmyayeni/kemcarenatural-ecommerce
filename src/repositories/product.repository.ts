@@ -7,6 +7,7 @@ import {
 
 export async function getPublishedProducts(options?: {
   featuredOnly?: boolean;
+  featuredFirst?: boolean;
   categorySlug?: string;
   search?: string;
   limit?: number;
@@ -41,7 +42,9 @@ export async function getPublishedProducts(options?: {
         },
       },
     },
-    orderBy: [desc(products.createdAt)],
+    orderBy: options?.featuredFirst
+      ? [desc(products.isFeatured), desc(products.createdAt)]
+      : [desc(products.createdAt)],
     limit: options?.limit ?? 20,
     offset: options?.offset ?? 0,
   });

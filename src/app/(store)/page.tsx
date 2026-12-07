@@ -36,12 +36,12 @@ type HomepageArticle =
 export default async function HomePage() {
   await connection();
 
-  let bestSellers: Awaited<ReturnType<typeof getPublishedProducts>> = [];
+  let homepageProducts: Awaited<ReturnType<typeof getPublishedProducts>> = [];
   let journalArticles: HomepageArticle[] = [];
 
   try {
-    [bestSellers, journalArticles] = await Promise.all([
-      getPublishedProducts({ limit: 4, featuredOnly: true }),
+    [homepageProducts, journalArticles] = await Promise.all([
+      getPublishedProducts({ limit: 4, featuredFirst: true }),
       getPublishedArticles(3),
     ]);
   } catch (error) {
@@ -228,7 +228,7 @@ export default async function HomePage() {
             <MaskedTextReveal className="max-w-lg space-y-2.5">
               <div className="overflow-hidden">
                 <span className="reveal-line block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
-                  Featured Formulations
+                  Our Formulations
                 </span>
               </div>
               <div className="overflow-hidden">
@@ -252,7 +252,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {bestSellers.slice(0, 4).map((product, idx) => {
+            {homepageProducts.map((product, idx) => {
               const img = product.images[0]?.url;
               const cat = product.productCategories[0]?.category?.name;
               const stockVal = product.inventory?.availableQuantity ?? 0;

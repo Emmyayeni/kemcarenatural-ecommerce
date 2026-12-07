@@ -108,7 +108,8 @@ export function PrintInvoiceButton({ order }: { order: InvoiceOrder }) {
                 <p className="font-bold text-charcoal mt-1">Kemcare Natural Ltd.</p>
                 <p className="text-charcoal/80">Lagos Botanical Apothecary</p>
                 <p className="text-charcoal/80">Lagos, Nigeria</p>
-                <p className="text-muted-grey">wellness@kemcarenatural.com</p>
+                <p className="text-muted-grey">kemcareproduct@gmail.com</p>
+                <p className="text-muted-grey">07061111071</p>
               </div>
 
               <div>

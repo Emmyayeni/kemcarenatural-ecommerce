@@ -108,7 +108,7 @@ export function Footer() {
             <h3 className="text-xs font-bold text-charcoal">Follow Us</h3>
             <div className="flex items-center gap-2.5 text-charcoal/75 pt-1">
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/knl"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
@@ -119,7 +119,7 @@ export function Footer() {
                 </svg>
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/knl.spice"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
@@ -129,28 +129,6 @@ export function Footer() {
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="YouTube"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-light-border hover:border-forest hover:text-forest transition-colors"
-              >
-                <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.75 12 4.75 12 4.75s-5.93 0-7.64.49A2.75 2.75 0 0 0 2.42 7.19 28.9 28.9 0 0 0 2 12a28.9 28.9 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.49 7.64.49 7.64.49s5.93 0 7.64-.49a2.75 2.75 0 0 0 1.94-1.95A28.9 28.9 0 0 0 22 12a28.9 28.9 0 0 0-.42-4.81zM10 15V9l5.2 3L10 15z" />
-                </svg>
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="X"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-light-border hover:border-forest hover:text-forest transition-colors"
-              >
-                <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
             </div>

@@ -159,11 +159,13 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
             <div className="border-t border-light-border p-6 bg-white/50 text-xs text-muted-grey space-y-2">
               <div className="flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5 text-forest" />
-                <span>+234 800 KEMCARE</span>
+                <a href="tel:07061111071">07061111071</a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-forest" />
-                <span>wellness@kemcarenatural.com</span>
+                <a href="mailto:kemcareproduct@gmail.com">
+                  kemcareproduct@gmail.com
+                </a>
               </div>
             </div>
           </div>

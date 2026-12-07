@@ -17,8 +17,8 @@ export interface StoreSettingsData {
 
 const DEFAULT_SETTINGS: StoreSettingsData = {
   brandName: "Kemcare Natural",
-  supportEmail: "wellness@kemcarenatural.com",
-  supportPhone: "+234 800 KEMCARE",
+  supportEmail: "kemcareproduct@gmail.com",
+  supportPhone: "07061111071",
   lagosDeliveryFeeNaira: 2500,
   nationwideDeliveryFeeNaira: 4500,
   freeDeliveryThresholdNaira: 35000,

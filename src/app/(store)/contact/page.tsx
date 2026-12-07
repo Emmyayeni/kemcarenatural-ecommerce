@@ -148,11 +148,21 @@ export default function ContactPage() {
             <div className="space-y-3 pt-2 text-sm text-charcoal/80">
               <div className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-forest shrink-0" />
-                <span>wellness@kemcarenatural.com</span>
+                <a
+                  href="mailto:kemcareproduct@gmail.com"
+                  className="transition-colors hover:text-forest"
+                >
+                  kemcareproduct@gmail.com
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-forest shrink-0" />
-                <span>+234 800 KEMCARE (+234 800 536 2273)</span>
+                <a
+                  href="tel:07061111071"
+                  className="transition-colors hover:text-forest"
+                >
+                  07061111071
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <MapPin className="h-4 w-4 text-forest shrink-0" />

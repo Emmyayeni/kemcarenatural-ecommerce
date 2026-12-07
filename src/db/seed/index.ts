@@ -306,8 +306,8 @@ We recommend stirring one level teaspoon of Kemcare Pure Moringa Powder into war
   // 6. Seed Store Settings
   const settings = [
     { key: "store_name", value: { text: "Kemcare Natural" } },
-    { key: "support_email", value: { email: "wellness@kemcarenatural.com" } },
-    { key: "support_phone", value: { phone: "+234 800 KEMCARE" } },
+    { key: "support_email", value: { email: "kemcareproduct@gmail.com" } },
+    { key: "support_phone", value: { phone: "07061111071" } },
     { key: "standard_delivery_fee", value: { amountKobo: 250000 } },
     { key: "free_delivery_threshold", value: { amountKobo: 3000000 } },
     { key: "currency", value: { code: "NGN", symbol: "₦" } },

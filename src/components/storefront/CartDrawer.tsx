@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/lib/cart/CartContext";
@@ -27,11 +28,11 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  return (
+  const drawer = (
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-[60] flex justify-end"
           role="dialog"
           aria-modal="true"
           aria-label="Shopping cart"
@@ -52,7 +53,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+            className="relative z-10 flex h-dvh w-full max-w-md shrink-0 flex-col bg-white shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-light-border bg-white px-6 py-4">
@@ -74,7 +75,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
 
             {/* Free Shipping Progress */}
             {items.length > 0 && (
-              <div className="border-b border-light-border bg-sage/35 px-6 py-3">
+              <div className="border-b border-light-border bg-sage px-6 py-3">
                 {subtotal >= FREE_SHIPPING_THRESHOLD_KOBO ? (
                   <p className="flex items-center gap-2 text-xs font-medium text-forest">
                     <Truck className="h-3.5 w-3.5 shrink-0" />
@@ -109,7 +110,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             )}
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 space-y-4">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center py-12 space-y-4">
                   <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sage text-forest">
@@ -265,4 +266,8 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
       )}
     </AnimatePresence>
   );
+
+  return typeof document === "undefined"
+    ? null
+    : createPortal(drawer, document.body);
 }

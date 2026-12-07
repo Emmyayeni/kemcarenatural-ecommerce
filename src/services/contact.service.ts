@@ -28,7 +28,7 @@ export async function submitContactEnquiry(input: {
   try {
     await transactionDb.transaction(async (tx) => {
       await tx.insert(notifications).values({
-        recipientEmail: "wellness@kemcarenatural.com",
+        recipientEmail: "kemcareproduct@gmail.com",
         title: `Contact Enquiry: ${parsed.data.subject}`,
         body: parsed.data.message,
         channel: "EMAIL",
