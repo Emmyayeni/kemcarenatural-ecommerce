@@ -229,7 +229,7 @@ export function ProductPurchaseSection({
       <div className="space-y-3 rounded-xl border border-black/8 bg-cream/50 p-4 text-xs text-charcoal/75">
         <div className="flex items-center gap-2.5">
           <Truck className="h-4 w-4 text-forest shrink-0" />
-          <span>Doorstep dispatch in Lagos (1–2 days) & Nationwide (3–5 days).</span>
+          <span>Doorstep dispatch in Abuja (1–2 days) & Nationwide (3–5 days).</span>
         </div>
         <div className="flex items-center gap-2.5">
           <ShieldCheck className="h-4 w-4 text-forest shrink-0" />
