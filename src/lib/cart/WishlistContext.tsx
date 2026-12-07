@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
+import { createLocalStorageStore } from "@/lib/local-storage-store";
 
 export interface WishlistItem {
   productId: string;
@@ -22,39 +23,23 @@ interface WishlistContextType {
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
 const WISHLIST_STORAGE_KEY = "kemcare_wishlist_v1";
+const wishlistStore = createLocalStorageStore<WishlistItem[]>(
+  WISHLIST_STORAGE_KEY,
+  []
+);
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<WishlistItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
-      if (saved) {
-        setItems(JSON.parse(saved));
-      }
-    } catch {
-      // Ignore storage errors
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isLoaded) {
-      try {
-        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(items));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [items, isLoaded]);
+  const items = useSyncExternalStore(
+    wishlistStore.subscribe,
+    wishlistStore.getSnapshot,
+    wishlistStore.getServerSnapshot
+  );
 
   const isInWishlist = (productId: string) =>
     items.some((item) => item.productId === productId);
 
   const toggleWishlist = (item: WishlistItem) => {
-    setItems((prev) => {
+    wishlistStore.update((prev) => {
       if (prev.some((i) => i.productId === item.productId)) {
         return prev.filter((i) => i.productId !== item.productId);
       }
@@ -63,7 +48,9 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeFromWishlist = (productId: string) => {
-    setItems((prev) => prev.filter((i) => i.productId !== productId));
+    wishlistStore.update((prev) =>
+      prev.filter((i) => i.productId !== productId)
+    );
   };
 
   return (

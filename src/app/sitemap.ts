@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { getPublishedProducts } from "@/repositories/product.repository";
 import { getPublishedArticles } from "@/repositories/article.repository";
 import { PLACEHOLDER_PRODUCTS, PLACEHOLDER_ARTICLES } from "@/config/brand-assets";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
     "https://kemcarenatural.com";
@@ -33,8 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getPublishedProducts({ limit: 100 }),
       getPublishedArticles(100),
     ]);
-  } catch {
-    // Fall back to placeholder slugs when DB is unavailable during build
+  } catch (error) {
+    console.error("Failed to load sitemap records:", error);
   }
 
   const productEntries: MetadataRoute.Sitemap = (

@@ -8,35 +8,20 @@ import { ReconcilePaymentsButton } from "@/components/admin/ReconcilePaymentsBut
 
 export const instant = false;
 
-const sampleTransactions = [
-  {
-    ref: "pstk_tx_901928301",
-    orderId: "ord-1",
-    order: "KEM-104921",
-    customer: "Amaka Adeleke",
-    gateway: "PAYSTACK",
-    channel: "Mastercard •••• 4012",
-    amount: 1600000,
-    status: "SUCCESS",
-    date: "30 Nov 2026, 09:12 AM",
-  },
-  {
-    ref: "pstk_tx_901928290",
-    orderId: "ord-2",
-    order: "KEM-104920",
-    customer: "Babatunde Fashola",
-    gateway: "PAYSTACK",
-    channel: "Bank Transfer",
-    amount: 850000,
-    status: "SUCCESS",
-    date: "29 Nov 2026, 04:45 PM",
-  },
-];
-
 export default async function AdminPaymentsPage() {
   await requireAdmin();
 
-  let liveTransactions: typeof sampleTransactions = [];
+  let liveTransactions: {
+    ref: string;
+    orderId: string;
+    order: string;
+    customer: string;
+    gateway: string;
+    channel: string;
+    amount: number;
+    status: string;
+    date: string;
+  }[] = [];
   try {
     const rows = await db.query.payments.findMany({
       with: { order: true },

@@ -2,10 +2,7 @@ import { eq, desc, and, ilike, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
   products,
-  productImages,
   categories,
-  productCategories,
-  inventory,
 } from "@/db/schema";
 
 export async function getPublishedProducts(options?: {

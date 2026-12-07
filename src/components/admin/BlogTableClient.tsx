@@ -192,7 +192,7 @@ export function BlogTableClient({
                               title={
                                 art.status === "PUBLISHED"
                                   ? "Unpublish (Move to Draft)"
-                                  : "Publish to Journal"
+                                  : "Publish to Blog"
                               }
                             >
                               {art.status === "PUBLISHED" ? (

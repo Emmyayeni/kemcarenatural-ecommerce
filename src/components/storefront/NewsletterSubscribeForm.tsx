@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { subscribeNewsletter } from "@/services/marketing.service";
 
 export function NewsletterSubscribeForm({

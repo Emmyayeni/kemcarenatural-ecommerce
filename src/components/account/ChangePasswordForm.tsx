@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { changePasswordAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 
 export function ChangePasswordForm() {
@@ -39,9 +39,8 @@ export function ChangePasswordForm() {
         <label className="text-xs font-semibold uppercase text-charcoal/70">
           Current Password
         </label>
-        <Input
+        <PasswordInput
           name="currentPassword"
-          type="password"
           placeholder="••••••••"
           required
         />
@@ -51,11 +50,11 @@ export function ChangePasswordForm() {
         <label className="text-xs font-semibold uppercase text-charcoal/70">
           New Password
         </label>
-        <Input
+        <PasswordInput
           name="newPassword"
-          type="password"
           minLength={8}
-          placeholder="At least 8 characters"
+          showStrength
+          placeholder="At least 8 chars, 1 uppercase, 1 number"
           required
         />
       </div>
@@ -64,9 +63,8 @@ export function ChangePasswordForm() {
         <label className="text-xs font-semibold uppercase text-charcoal/70">
           Confirm New Password
         </label>
-        <Input
+        <PasswordInput
           name="confirmPassword"
-          type="password"
           minLength={8}
           placeholder="Confirm password"
           required

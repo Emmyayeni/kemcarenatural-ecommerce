@@ -3,11 +3,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { User, ArrowRight } from "lucide-react";
 import { getCurrentUser } from "@/lib/permissions";
+import { connection } from "next/server";
 import { CartNavButton } from "./CartNavButton";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { NavbarLinks, NavbarSearchButton } from "./NavbarClient";
 
 async function AccountNavLink() {
+  await connection();
   const user = await getCurrentUser();
   const accountHref = user
     ? user.role === "ADMIN"
@@ -39,6 +41,7 @@ async function AccountNavLink() {
 }
 
 async function MobileDrawerWrapper() {
+  await connection();
   const user = await getCurrentUser();
   return <MobileNavDrawer user={user} />;
 }

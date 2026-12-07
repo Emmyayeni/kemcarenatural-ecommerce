@@ -8,7 +8,6 @@ import {
   productCategories,
   inventory,
   inventoryMovements,
-  stockReservations,
   carts,
   cartItems,
   wishlists,

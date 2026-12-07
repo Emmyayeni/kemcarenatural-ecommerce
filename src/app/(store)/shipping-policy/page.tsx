@@ -1,4 +1,4 @@
-import { Truck, Clock, ShieldCheck, MapPin } from "lucide-react";
+import { Truck, Clock } from "lucide-react";
 
 export default function ShippingPolicyPage() {
   return (

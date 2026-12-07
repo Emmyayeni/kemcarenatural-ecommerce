@@ -1,11 +1,15 @@
 import { requireAuth } from "@/lib/permissions";
-import { Shield, KeyRound } from "lucide-react";
+import { Shield, KeyRound, Mail, Bell } from "lucide-react";
 import { ChangePasswordForm } from "@/components/account/ChangePasswordForm";
+import { EmailChangeForm } from "@/components/account/EmailChangeForm";
+import { EmailPreferencesForm } from "@/components/account/EmailPreferencesForm";
+import { getEmailPreferences } from "@/services/auth.service";
 
 export const instant = false;
 
 export default async function CustomerSettingsPage() {
-  await requireAuth("/profile/settings");
+  const user = await requireAuth("/profile/settings");
+  const preferences = await getEmailPreferences(user.id);
 
   return (
     <div className="space-y-6">
@@ -14,7 +18,7 @@ export default async function CustomerSettingsPage() {
           Settings & Security
         </h2>
         <p className="text-xs text-muted-grey">
-          Manage your credentials and session protection.
+          Manage your credentials, email address, and notification preferences.
         </p>
       </div>
 
@@ -31,8 +35,34 @@ export default async function CustomerSettingsPage() {
           <ChangePasswordForm />
         </div>
 
-        {/* Account Information & 2FA Info */}
+        {/* Email Change & Preferences */}
         <div className="space-y-6">
+          <div className="rounded-2xl border border-light-border bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+            <div className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-forest" />
+              <h3 className="text-base font-bold font-heading text-charcoal">
+                Change Email Address
+              </h3>
+            </div>
+            <EmailChangeForm currentEmail={user.email || ""} />
+          </div>
+
+          <div className="rounded-2xl border border-light-border bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-forest" />
+              <h3 className="text-base font-bold font-heading text-charcoal">
+                Email Notification Preferences
+              </h3>
+            </div>
+            <EmailPreferencesForm
+              initialPreferences={{
+                securityAlerts: preferences.securityAlerts,
+                accountUpdates: preferences.accountUpdates,
+                marketingEmails: preferences.marketingEmails,
+              }}
+            />
+          </div>
+
           <div className="rounded-2xl border border-light-border bg-white p-6 sm:p-8 shadow-2xs space-y-3">
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-forest" />
@@ -42,8 +72,8 @@ export default async function CustomerSettingsPage() {
             </div>
             <p className="text-xs text-charcoal/75 leading-relaxed">
               Your account is secured with salted bcrypt hashing and encrypted
-              session cookies. Only you have access to your saved personal
-              addresses and private order details.
+              session cookies. Updating your password or email automatically
+              rotates active sessions.
             </p>
             <div className="pt-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">

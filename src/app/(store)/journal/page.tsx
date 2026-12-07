@@ -13,6 +13,10 @@ export const metadata = {
     "Essays on botanical wellness, Nigerian herbal traditions, and intentional daily rituals.",
 };
 
+type JournalArticle =
+  | Awaited<ReturnType<typeof getPublishedArticles>>[number]
+  | (typeof PLACEHOLDER_ARTICLES)[number];
+
 export default async function JournalPage({
   searchParams,
 }: {
@@ -21,8 +25,8 @@ export default async function JournalPage({
   const params = await searchParams;
   const activeCategory = params.category;
 
-  let articlesList: any[] = [];
-  let categoriesList: any[] = [];
+  let articlesList: JournalArticle[] = [];
+  let categoriesList: Awaited<ReturnType<typeof getArticleCategories>> = [];
 
   try {
     [articlesList, categoriesList] = await Promise.all([
@@ -39,7 +43,12 @@ export default async function JournalPage({
   }
 
   const filteredArticles = activeCategory
-    ? articlesList.filter((a) => a.category?.slug === activeCategory)
+    ? articlesList.filter(
+        (article) =>
+          article.category &&
+          "slug" in article.category &&
+          article.category.slug === activeCategory
+      )
     : articlesList;
 
   const featured = filteredArticles[0];
@@ -81,7 +90,7 @@ export default async function JournalPage({
             >
               All Essays
             </Link>
-            {categoriesList.map((cat: any) => (
+            {categoriesList.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/journal?category=${cat.slug}`}

@@ -2,80 +2,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { requireAdmin } from "@/lib/permissions";
 import { logoutAction } from "@/app/(auth)/actions";
+import { ExternalLink } from "lucide-react";
 import {
-  LayoutDashboard,
-  BarChart3,
-  Package,
-  Tags,
-  Boxes,
-  ShoppingCart,
-  Users,
-  CreditCard,
-  FileText,
-  Megaphone,
-  FileSpreadsheet,
-  Settings,
-  Leaf,
-  LogOut,
-  ExternalLink,
-  Search,
-  Bell,
-  Truck,
-  ShieldCheck,
-} from "lucide-react";
+  AdminSidebarNav,
+  AdminMobileDrawer,
+  AdminQuickSearch,
+  AdminBreadcrumbs,
+  AdminSignOutButton,
+} from "@/components/admin/AdminNavClient";
 
 export const instant = false;
-
-const adminNavGroups = [
-  {
-    title: "Overview",
-    items: [
-      { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-      { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
-    ],
-  },
-  {
-    title: "Store Management",
-    items: [
-      { label: "Products", href: "/admin/products", icon: Package },
-      { label: "Categories", href: "/admin/categories", icon: Tags },
-      { label: "Inventory", href: "/admin/inventory", icon: Boxes },
-    ],
-  },
-  {
-    title: "Sales & Finance",
-    items: [
-      { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-      { label: "Payments & Refunds", href: "/admin/payments", icon: CreditCard },
-      { label: "Customers", href: "/admin/customers", icon: Users },
-    ],
-  },
-  {
-    title: "Content & Editorial",
-    items: [
-      { label: "Kemcare Journal", href: "/admin/blog", icon: FileText },
-    ],
-  },
-  {
-    title: "Marketing & Growth",
-    items: [
-      { label: "Promotions & Coupons", href: "/admin/marketing", icon: Megaphone },
-    ],
-  },
-  {
-    title: "Operations",
-    items: [
-      { label: "Delivery Management", href: "/admin/delivery", icon: Truck },
-      { label: "Reports & Exports", href: "/admin/reports", icon: FileSpreadsheet },
-    ],
-  },
-  {
-    title: "Configuration",
-    items: [
-      { label: "Settings", href: "/admin/settings", icon: Settings },
-    ],
-  },
-];
 
 export default async function AdminLayout({
   children,
@@ -85,89 +21,72 @@ export default async function AdminLayout({
   const admin = await requireAdmin();
 
   return (
-    <div className="flex min-h-screen bg-[#f7f8f5]">
+    <div className="flex h-dvh overflow-hidden bg-[#F5F5F7]">
+      <a
+        href="#admin-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-forest focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       {/* Sidebar (Desktop) */}
-      <aside className="hidden w-64 flex-col border-r border-light-border bg-white lg:flex shrink-0">
-        <div className="flex h-16 items-center gap-3 border-b border-light-border px-6">
-          <div className="relative h-9 w-9 overflow-hidden rounded-full border border-sage/70 bg-white shadow-2xs shrink-0">
+      <aside className="hidden h-dvh w-60 shrink-0 flex-col border-r border-black/[0.06] bg-white lg:flex">
+        <div className="flex h-16 items-center gap-3 border-b border-black/[0.06] px-5">
+          <div className="relative h-8 w-8 overflow-hidden rounded-full border border-black/[0.08] bg-white shrink-0">
             <Image
               src="/images/logo-badge.jpg"
               alt="Kemcare Natural"
-              width={36}
-              height={36}
+              width={32}
+              height={32}
               className="h-full w-full object-cover"
               priority
             />
           </div>
           <div>
-            <p className="text-sm font-bold text-charcoal font-heading leading-none">
-              Kemcare Admin
+            <p className="text-[13px] font-semibold text-charcoal tracking-tight leading-none">
+              Kemcare
             </p>
             <p className="mt-1 text-[11px] text-muted-grey">
-              Operations Control
+              Admin
             </p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-5">
-          {adminNavGroups.map((group) => (
-            <div key={group.title} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-muted-grey">
-                {group.title}
-              </p>
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-charcoal/80 hover:bg-sage hover:text-forest transition-colors"
-                  >
-                    <Icon className="h-4 w-4 text-forest/70 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
+        <AdminSidebarNav />
 
         {/* Sidebar Footer */}
-        <div className="border-t border-light-border p-4 space-y-2 bg-cream/40">
+        <div className="border-t border-black/[0.06] p-3.5 space-y-2 bg-[#FBFBFD]">
           <Link
             href="/"
-            className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-charcoal/80 hover:bg-white transition-colors"
+            className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-charcoal/80 hover:bg-[#F5F5F7] hover:text-charcoal transition-colors"
           >
-            <span>Public Storefront</span>
-            <ExternalLink className="h-3.5 w-3.5 text-forest" />
+            <span>View Storefront</span>
+            <ExternalLink className="h-3.5 w-3.5 text-muted-grey" />
           </Link>
-          <div className="flex items-center justify-between px-3 pt-1">
+          <div className="flex items-center justify-between px-2.5 pt-0.5">
             <div className="truncate">
-              <p className="text-xs font-bold text-charcoal truncate">
+              <p className="text-xs font-semibold text-charcoal truncate">
                 {admin.name || "Administrator"}
               </p>
-              <p className="text-[10px] text-muted-grey truncate">
+              <p className="text-[11px] text-muted-grey truncate">
                 {admin.email}
               </p>
             </div>
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                title="Sign out of Admin"
-                className="rounded-lg p-1.5 text-charcoal/60 hover:bg-red-50 hover:text-red-700 transition-colors"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </form>
+            <AdminSignOutButton logoutAction={logoutAction} />
           </div>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-light-border bg-white/90 backdrop-blur-md px-6 sm:px-8">
-          <div className="flex items-center gap-4">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Top bar — solid, crisp, no glass */}
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-6 sm:px-8">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <AdminMobileDrawer
+              adminName={admin.name || "Administrator"}
+              adminEmail={admin.email || ""}
+              logoutAction={logoutAction}
+            />
+
             <div className="lg:hidden flex items-center gap-2 font-bold text-forest font-heading">
               <div className="relative h-7 w-7 overflow-hidden rounded-full border border-sage/70 bg-white">
                 <Image
@@ -181,33 +100,28 @@ export default async function AdminLayout({
               <span className="text-sm">Kemcare Admin</span>
             </div>
 
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-light-border bg-cream/50 px-3.5 py-1.5 text-xs text-charcoal">
-              <Search className="h-3.5 w-3.5 text-muted-grey" />
-              <input
-                type="text"
-                placeholder="Search orders, SKU, customers..."
-                className="bg-transparent focus:outline-none text-xs w-48 lg:w-64"
-              />
-            </div>
+            <AdminBreadcrumbs />
+            <AdminQuickSearch />
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-deep-forest bg-sage px-3 py-1.5 rounded-full">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Full Control Mode</span>
-            </div>
-
+          <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="lg:hidden text-xs font-semibold text-forest"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-grey hover:bg-[#F5F5F7] hover:text-charcoal transition-colors"
             >
-              Storefront
+              <span>Storefront</span>
+              <ExternalLink className="h-3 w-3" />
             </Link>
           </div>
         </header>
 
         {/* Dashboard Page View */}
-        <main className="flex-1 p-6 sm:p-8 lg:p-10">{children}</main>
+        <main
+          id="admin-main-content"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8 lg:p-10"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

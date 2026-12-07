@@ -8,44 +8,6 @@ import {
 
 export const instant = false;
 
-const sampleItems: InventoryBalanceRow[] = [
-  {
-    id: "inv-1",
-    name: "Kemcare Pure Moringa Leaf Powder (250g)",
-    sku: "KEM-MOR-250G",
-    physical: 47,
-    reserved: 2,
-    available: 45,
-    threshold: 5,
-    status: "HEALTHY",
-    isLive: false,
-  },
-  {
-    id: "inv-2",
-    name: "Vitality Herbal Tea Infusion (20 bags)",
-    sku: "KEM-TEA-20P",
-    physical: 61,
-    reserved: 1,
-    available: 60,
-    threshold: 5,
-    status: "HEALTHY",
-    isLive: false,
-  },
-];
-
-const sampleMovements: InventoryMovementRow[] = [
-  {
-    id: "mov-1",
-    sku: "KEM-TEA-20P",
-    type: "RESTOCK",
-    change: "+30 units",
-    prev: 31,
-    curr: 61,
-    reason: "New harvest batch milling received",
-    time: "1d ago",
-  },
-];
-
 export default async function AdminInventoryPage() {
   await requireAdmin();
 

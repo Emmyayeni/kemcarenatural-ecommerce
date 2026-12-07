@@ -1,3 +1,6 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { users } from "@/db/schema";
 import { auth } from "./auth";
 import { redirect } from "next/navigation";
 
@@ -16,13 +19,43 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const session = await auth();
   if (!session?.user?.id) return null;
 
-  return {
-    id: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    image: session.user.image,
-    role: ((session.user as { role?: string }).role as "ADMIN" | "CUSTOMER") || "CUSTOMER",
-  };
+  const sessionTokenVersion =
+    (session.user as { tokenVersion?: number }).tokenVersion ?? 0;
+
+  try {
+    const [dbUser] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        image: users.image,
+        role: users.role,
+        status: users.status,
+        tokenVersion: users.tokenVersion,
+      })
+      .from(users)
+      .where(eq(users.id, session.user.id))
+      .limit(1);
+
+    if (
+      !dbUser ||
+      dbUser.status !== "ACTIVE" ||
+      dbUser.tokenVersion !== sessionTokenVersion
+    ) {
+      return null;
+    }
+
+    return {
+      id: dbUser.id,
+      name: dbUser.name,
+      email: dbUser.email,
+      image: dbUser.image,
+      role: dbUser.role,
+    };
+  } catch {
+    console.error("Failed to revalidate the current user against the database.");
+    return null;
+  }
 }
 
 /**

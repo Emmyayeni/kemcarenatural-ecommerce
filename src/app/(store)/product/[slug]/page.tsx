@@ -6,7 +6,6 @@ import { ProductPurchaseSection } from "@/components/product/ProductPurchaseSect
 import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
 import { ProductImageGallery } from "@/components/product/ProductImageGallery";
 import { getProductReviews } from "@/services/review.service";
-import { getCurrentUser } from "@/lib/permissions";
 import { PLACEHOLDER_PRODUCTS } from "@/config/brand-assets";
 import { Star, ArrowLeft } from "lucide-react";
 
@@ -70,7 +69,7 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product: any = await resolveProduct(slug);
+  const product = await resolveProduct(slug);
 
   if (!product) {
     notFound();
@@ -86,16 +85,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     product.productCategories?.[0]?.category?.name || "Natural Wellness";
   const categorySlug = product.productCategories?.[0]?.category?.slug;
 
-  let reviews: any[] = [];
-  let currentUser: any = null;
+  let reviews: Awaited<ReturnType<typeof getProductReviews>> = [];
 
   try {
-    [reviews, currentUser] = await Promise.all([
-      getProductReviews(product.id),
-      getCurrentUser(),
-    ]);
+    reviews = await getProductReviews(product.id);
   } catch (error) {
-    console.error("Error loading product reviews or user:", error);
+    console.error("Error loading product reviews:", error);
   }
 
   const reviewCount = reviews.length;
@@ -251,7 +246,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           productId={product.id}
           productSlug={product.slug}
           initialReviews={reviews}
-          isLoggedIn={!!currentUser}
         />
       </div>
     </div>

@@ -139,7 +139,11 @@ export async function POST(request: Request) {
   try {
     const cloudinaryResponse = await fetch(
       `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-      { method: "POST", body: uploadForm }
+      {
+        method: "POST",
+        body: uploadForm,
+        signal: AbortSignal.timeout(30_000),
+      }
     );
     const cloudinaryResult = (await cloudinaryResponse.json()) as {
       secure_url?: unknown;

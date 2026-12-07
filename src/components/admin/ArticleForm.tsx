@@ -54,10 +54,8 @@ export function ArticleForm({
   const [status, setStatus] = useState<"DRAFT" | "PUBLISHED">(
     initialData?.status === "DRAFT" ? "DRAFT" : "PUBLISHED"
   );
-  const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle ?? "");
-  const [metaDescription, setMetaDescription] = useState(
-    initialData?.metaDescription ?? ""
-  );
+  const metaTitle = initialData?.metaTitle ?? "";
+  const metaDescription = initialData?.metaDescription ?? "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,7 +120,7 @@ export function ArticleForm({
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-charcoal font-heading">
-              {isEditing ? "Edit Journal Article" : "Write Journal Article"}
+              {isEditing ? "Edit Blog Article" : "Write Blog Article"}
             </h1>
             <p className="text-xs text-muted-grey">
               {isEditing
@@ -194,7 +192,7 @@ export function ArticleForm({
             {categories.length > 0 && (
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold uppercase text-charcoal/70">
-                  Journal Category
+                  Blog Category
                 </label>
                 <select
                   value={categoryId}

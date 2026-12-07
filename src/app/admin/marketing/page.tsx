@@ -8,8 +8,10 @@ export const instant = false;
 export default async function AdminMarketingPage() {
   await requireAdmin();
 
-  let coupons: any[] = [];
-  let subscribers: any[] = [];
+  let coupons: Awaited<ReturnType<typeof getAllCouponsAdmin>> = [];
+  let subscribers: Awaited<
+    ReturnType<typeof getNewsletterSubscribersAdmin>
+  > = [];
 
   try {
     [coupons, subscribers] = await Promise.all([

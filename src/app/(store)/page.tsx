@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
 import { getPublishedProducts } from "@/repositories/product.repository";
 import { getPublishedArticles } from "@/repositories/article.repository";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -13,7 +14,6 @@ import { FadeIn } from "@/components/ui/motion";
 import {
   BRAND_IMAGES,
   WELLNESS_CUP_CARDS,
-  PLACEHOLDER_PRODUCTS,
   PLACEHOLDER_TESTIMONIALS,
   PLACEHOLDER_ARTICLES,
 } from "@/config/brand-assets";
@@ -29,9 +29,15 @@ import {
 
 export const instant = false;
 
+type HomepageArticle =
+  | Awaited<ReturnType<typeof getPublishedArticles>>[number]
+  | (typeof PLACEHOLDER_ARTICLES)[number];
+
 export default async function HomePage() {
-  let bestSellers: any[] = [];
-  let journalArticles: any[] = [];
+  await connection();
+
+  let bestSellers: Awaited<ReturnType<typeof getPublishedProducts>> = [];
+  let journalArticles: HomepageArticle[] = [];
 
   try {
     [bestSellers, journalArticles] = await Promise.all([
@@ -40,10 +46,6 @@ export default async function HomePage() {
     ]);
   } catch (error) {
     console.error("Error loading homepage data:", error);
-  }
-
-  if (bestSellers.length === 0) {
-    bestSellers = PLACEHOLDER_PRODUCTS;
   }
 
   if (journalArticles.length === 0) {
@@ -251,12 +253,9 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {bestSellers.slice(0, 4).map((product, idx) => {
-              const img = product.images?.[0]?.url || product.imageUrl;
-              const cat =
-                product.productCategories?.[0]?.category?.name ||
-                product.category;
-              const stockVal =
-                product.inventory?.availableQuantity ?? product.stock ?? 10;
+              const img = product.images[0]?.url;
+              const cat = product.productCategories[0]?.category?.name;
+              const stockVal = product.inventory?.availableQuantity ?? 0;
 
               return (
                 <FadeIn key={product.id} delay={idx * 0.06} className="h-full">

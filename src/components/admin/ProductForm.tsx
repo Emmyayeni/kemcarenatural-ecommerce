@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save, Sparkles, Upload, Package } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -97,10 +97,8 @@ export function ProductForm({
   const [isFeatured, setIsFeatured] = useState(
     initialData?.isFeatured ?? false
   );
-  const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle ?? "");
-  const [metaDescription, setMetaDescription] = useState(
-    initialData?.metaDescription ?? ""
-  );
+  const metaTitle = initialData?.metaTitle ?? "";
+  const metaDescription = initialData?.metaDescription ?? "";
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? []);
@@ -131,11 +129,15 @@ export function ProductForm({
           method: "POST",
           body: formData,
         });
-        const result = await response.json();
-        if (!response.ok || typeof result.url !== "string") {
-          throw new Error(result.error || `Could not upload ${file.name}.`);
+        const result = (await response.json().catch(() => null)) as {
+          url?: unknown;
+          error?: string;
+        } | null;
+        if (!response.ok || typeof result?.url !== "string") {
+          throw new Error(result?.error || `Could not upload ${file.name}.`);
         }
-        setImageUrls((current) => [...current, result.url]);
+        const uploadedUrl = result.url;
+        setImageUrls((current) => [...current, uploadedUrl]);
       }
     } catch (uploadError) {
       setError(
@@ -456,7 +458,11 @@ export function ProductForm({
                 disabled={isUploading || isSubmitting || imageUrls.length >= 8}
                 onClick={() => imageInputRef.current?.click()}
               >
-                <Upload className="h-3.5 w-3.5" />
+                {isUploading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" />
+                )}
                 {isUploading ? "Uploading..." : "Upload images"}
               </Button>
               <span className="text-[11px] text-muted-grey">
@@ -483,17 +489,39 @@ export function ProductForm({
                       <span className="truncate text-[10px] text-muted-grey">
                         {index === 0 ? "Primary" : `Image ${index + 1}`}
                       </span>
-                      <button
-                        type="button"
-                        className="text-[10px] font-semibold text-red-600 hover:text-red-800"
-                        onClick={() =>
-                          setImageUrls((current) =>
-                            current.filter((_, imageIndex) => imageIndex !== index)
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {index > 0 && (
+                          <button
+                            type="button"
+                            disabled={isUploading || isSubmitting}
+                            className="text-[10px] font-semibold text-forest hover:text-forest/80 disabled:opacity-50"
+                            onClick={() =>
+                              setImageUrls((current) => {
+                                const selected = current[index];
+                                if (!selected) return current;
+                                return [
+                                  selected,
+                                  ...current.filter((_, imageIndex) => imageIndex !== index),
+                                ];
+                              })
+                            }
+                          >
+                            Set primary
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isUploading || isSubmitting}
+                          className="text-[10px] font-semibold text-red-600 hover:text-red-800 disabled:opacity-50"
+                          onClick={() =>
+                            setImageUrls((current) =>
+                              current.filter((_, imageIndex) => imageIndex !== index)
+                            )
+                          }
+                        >
+                          Remove
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

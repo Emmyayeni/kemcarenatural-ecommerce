@@ -116,7 +116,7 @@ function renderArticleBody(content: string): React.ReactNode[] {
 
 export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article: any = await resolveArticle(slug);
+  const article = await resolveArticle(slug);
 
   if (!article) {
     notFound();
@@ -165,15 +165,18 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
               <Clock className="h-3.5 w-3.5 text-gold" />
               <span>{article.readingTimeMinutes} min read</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-gold" />
-              <span>
-                {new Date(article.publishedAt || Date.now()).toLocaleDateString(
-                  "en-GB",
-                  { day: "numeric", month: "long", year: "numeric" }
-                )}
-              </span>
-            </div>
+            {article.publishedAt && (
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-gold" />
+                <span>
+                  {new Date(article.publishedAt).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+            )}
           </div>
         </header>
 

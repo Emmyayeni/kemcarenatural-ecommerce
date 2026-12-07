@@ -43,7 +43,7 @@ export function ProductImageGallery({
 
       {validImages.length > 1 && (
         <div className="grid grid-cols-4 gap-3">
-          {validImages.slice(0, 4).map((img, idx) => (
+          {validImages.map((img, idx) => (
             <button
               key={`${img.url}-${idx}`}
               type="button"

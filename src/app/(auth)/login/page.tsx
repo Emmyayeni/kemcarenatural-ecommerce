@@ -1,97 +1,97 @@
 "use client";
 
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { loginAction } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AuthCardShell } from "@/components/auth/AuthCardShell";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { ResendVerificationForm } from "@/components/auth/ResendVerificationForm";
 
-export default function LoginPage() {
+function LoginFormInner() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "";
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 rounded-2xl border border-black/10 bg-white p-8 shadow-xs sm:p-10">
-        <div className="flex flex-col items-center text-center">
-          <Link
-            href="/"
-            className="flex flex-col items-center justify-center mb-4 group"
+    <div className="space-y-5">
+      <form action={formAction} className="space-y-5">
+        <input type="hidden" name="callbackUrl" value={callbackUrl} />
+
+        {state?.error && (
+          <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+            {state.error}
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="email"
+            className="block text-sm font-medium text-charcoal"
           >
-            <div className="relative h-16 w-16 overflow-hidden rounded-full border border-sage/70 bg-white shadow-xs transition-transform group-hover:scale-105">
-              <Image
-                src="/images/logo-badge.jpg"
-                alt="Kemcare Natural"
-                width={64}
-                height={64}
-                className="h-full w-full object-cover"
-                priority
-              />
-            </div>
-          </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-charcoal font-heading">
-            Welcome back
-          </h1>
-          <p className="mt-2 text-sm text-charcoal/70">
-            Sign in to your Kemcare Natural account
-          </p>
+            Email address
+          </label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            defaultValue={state?.email ?? ""}
+            required
+            placeholder="you@example.com"
+          />
         </div>
 
-        <form action={formAction} className="space-y-5">
-          {state?.error && (
-            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
-              {state.error}
-            </div>
-          )}
-
-          <div className="space-y-1.5">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
             <label
-              htmlFor="email"
+              htmlFor="password"
               className="block text-sm font-medium text-charcoal"
             >
-              Email address
+              Password
             </label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              placeholder="you@example.com"
-            />
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-forest hover:underline"
+            >
+              Forgot password?
+            </Link>
           </div>
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            placeholder="••••••••"
+          />
+        </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-charcoal"
-              >
-                Password
-              </label>
-              <Link
-                href="/forgot-password"
-                className="text-xs font-medium text-forest hover:underline"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              placeholder="••••••••"
-            />
-          </div>
+        <Button type="submit" className="w-full" disabled={isPending}>
+          {isPending ? "Signing in..." : "Sign in"}
+        </Button>
+      </form>
 
-          <Button type="submit" className="w-full" disabled={isPending}>
-            {isPending ? "Signing in..." : "Sign in"}
-          </Button>
-        </form>
+      {state?.needsVerification && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5">
+          <p className="text-xs font-semibold text-amber-950">
+            Need a new verification email?
+          </p>
+          <ResendVerificationForm initialEmail={state.email ?? ""} compact />
+        </div>
+      )}
+    </div>
+  );
+}
 
-        <div className="text-center text-sm text-charcoal/70">
+export default function LoginPage() {
+  return (
+    <AuthCardShell
+      title="Welcome back"
+      subtitle="Sign in to your Kemcare Natural account"
+      footer={
+        <>
           New to Kemcare Natural?{" "}
           <Link
             href="/register"
@@ -99,8 +99,12 @@ export default function LoginPage() {
           >
             Create an account
           </Link>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <Suspense fallback={<div className="py-6 text-center text-sm text-muted-grey">Loading...</div>}>
+        <LoginFormInner />
+      </Suspense>
+    </AuthCardShell>
   );
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac } from "crypto";
-import { db } from "@/db";
+import { db, transactionDb } from "@/db";
 import { payments, orders, orderStatusHistory, paymentEvents } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   });
 
   if (event === "charge.success" && data.status === "success") {
-    await db.transaction(async (tx) => {
+    await transactionDb.transaction(async (tx) => {
       await tx
         .update(payments)
         .set({
@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (event === "charge.failed") {
-    await db.transaction(async (tx) => {
+    await transactionDb.transaction(async (tx) => {
       await tx
         .update(payments)
         .set({

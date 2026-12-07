@@ -4,11 +4,7 @@ import { requireAdmin } from "@/lib/permissions";
 import { formatPrice } from "@/lib/utils";
 import {
   ArrowLeft,
-  Truck,
-  CreditCard,
   User,
-  Calendar,
-  CheckCircle2,
   Clock,
   MapPin,
   Package,
@@ -29,71 +25,8 @@ export default async function AdminOrderDetailPage({
   await requireAdmin();
   const { id } = await params;
 
-  let order = null;
-  try {
-    order = await getOrderById(id);
-  } catch (err) {
-    console.error("Failed to query order details:", err);
-  }
-
-  // Graceful fallback for mock order IDs if not in database
-  if (!order) {
-    const isMock = id.startsWith("KEM-") || id.startsWith("ord-");
-    if (!isMock) {
-      notFound();
-    }
-
-    order = {
-      id: id,
-      orderNumber: id.startsWith("KEM-") ? id : "KEM-104921",
-      customerName: "Amaka Adeleke",
-      customerEmail: "customer@example.com",
-      customerPhone: "+234 809 876 5432",
-      subtotal: 1600000,
-      deliveryFee: 0,
-      discountAmount: 0,
-      totalAmount: 1600000,
-      paymentStatus: "PAID" as const,
-      fulfilmentStatus: "READY_TO_SHIP" as any,
-      trackingNumber: "TRK-LOS-8912",
-      customerNotes: "Please deliver between 10am and 4pm. Call upon arrival at estate gate.",
-      shippingAddress: {
-        street: "Plot 14, Admiralty Way, Lekki Phase 1",
-        city: "Lekki",
-        state: "Lagos",
-        country: "Nigeria",
-      },
-      placedAt: new Date(),
-      items: [
-        {
-          id: "item-1",
-          productNameSnapshot: "Kemcare Pure Moringa Leaf Powder (250g)",
-          skuSnapshot: "KEM-MOR-250G",
-          imageUrlSnapshot:
-            "/images/moringa-powder.jpg",
-          unitPriceSnapshot: 800000,
-          quantity: 2,
-          lineTotal: 1600000,
-        },
-      ],
-      statusHistory: [
-        {
-          id: "hist-1",
-          type: "PAYMENT",
-          newStatus: "PAID",
-          comment: "Paystack charge.success — Approved by gateway",
-          createdAt: new Date(),
-        },
-        {
-          id: "hist-2",
-          type: "ORDER",
-          newStatus: "PENDING",
-          comment: "Order placed by customer",
-          createdAt: new Date(Date.now() - 3600000),
-        },
-      ],
-    };
-  }
+  const order = await getOrderById(id);
+  if (!order) notFound();
 
   const shippingAddr = order.shippingAddress as Record<string, string> | null;
 

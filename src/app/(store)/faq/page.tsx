@@ -1,5 +1,3 @@
-import { Leaf, HelpCircle, ShieldCheck, Truck, RefreshCw } from "lucide-react";
-
 export default function FAQPage() {
   const faqs = [
     {

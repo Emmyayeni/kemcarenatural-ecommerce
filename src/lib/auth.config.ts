@@ -42,6 +42,7 @@ export const authConfig: NextAuthConfig = {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role || "CUSTOMER";
+        token.tokenVersion = (user as { tokenVersion?: number }).tokenVersion ?? 0;
       }
       return token;
     },
@@ -49,6 +50,8 @@ export const authConfig: NextAuthConfig = {
       if (session.user) {
         session.user.id = token.id as string;
         (session.user as { role?: string }).role = (token.role as string) || "CUSTOMER";
+        (session.user as { tokenVersion?: number }).tokenVersion =
+          (token.tokenVersion as number) ?? 0;
       }
       return session;
     },

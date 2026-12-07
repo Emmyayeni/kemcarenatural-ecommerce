@@ -10,12 +10,10 @@ export function ProductReviewsSection({
   productId,
   productSlug,
   initialReviews,
-  isLoggedIn,
 }: {
   productId: string;
   productSlug: string;
   initialReviews: ReviewItem[];
-  isLoggedIn: boolean;
 }) {
   const [reviews, setReviews] = useState(initialReviews);
   const [showForm, setShowForm] = useState(false);

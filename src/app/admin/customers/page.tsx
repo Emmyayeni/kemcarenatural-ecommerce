@@ -4,38 +4,27 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db";
 import { users, orders } from "@/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { count, desc, eq, max, sum } from "drizzle-orm";
 
 export const instant = false;
 
-const sampleCustomers = [
-  {
-    name: "Amaka Adeleke",
-    email: "customer@example.com",
-    phone: "+234 809 876 5432",
-    ordersCount: 3,
-    totalSpent: 4250000,
-    lastOrder: "Today",
-    status: "ACTIVE",
-  },
-  {
-    name: "Babatunde Fashola",
-    email: "babatunde@example.com",
-    phone: "+234 802 111 3344",
-    ordersCount: 2,
-    totalSpent: 1700000,
-    lastOrder: "Yesterday",
-    status: "ACTIVE",
-  },
-];
+type CustomerRow = {
+  name: string;
+  email: string;
+  phone: string;
+  ordersCount: number;
+  totalSpent: number;
+  lastOrder: string;
+  status: string;
+};
 
 export default async function AdminCustomersPage() {
   await requireAdmin();
 
-  let liveCustomers: typeof sampleCustomers = [];
+  let liveCustomers: CustomerRow[] = [];
 
   try {
-    const [customerRows, orderRows] = await Promise.all([
+    const [customerRows, orderStats] = await Promise.all([
       db
         .select()
         .from(users)
@@ -44,37 +33,25 @@ export default async function AdminCustomersPage() {
         .limit(100),
       db
         .select({
-          userId: orders.userId,
           customerEmail: orders.customerEmail,
-          totalAmount: orders.totalAmount,
-          placedAt: orders.placedAt,
+          orderCount: count(),
+          totalSpent: sum(orders.totalAmount),
+          latestOrder: max(orders.placedAt),
         })
-        .from(orders),
+        .from(orders)
+        .groupBy(orders.customerEmail),
     ]);
 
-    const statsByEmail = new Map<
-      string,
-      { count: number; total: number; lastDate: Date | null }
-    >();
-
-    for (const o of orderRows) {
-      const key = o.customerEmail.toLowerCase();
-      const prev = statsByEmail.get(key) ?? {
-        count: 0,
-        total: 0,
-        lastDate: null,
-      };
-      const placed = o.placedAt ? new Date(o.placedAt) : null;
-      const latest =
-        placed && (!prev.lastDate || placed > prev.lastDate)
-          ? placed
-          : prev.lastDate;
-      statsByEmail.set(key, {
-        count: prev.count + 1,
-        total: prev.total + o.totalAmount,
-        lastDate: latest,
-      });
-    }
+    const statsByEmail = new Map(
+      orderStats.map((row) => [
+        row.customerEmail.toLowerCase(),
+        {
+          count: row.orderCount,
+          total: Number(row.totalSpent ?? 0),
+          lastDate: row.latestOrder,
+        },
+      ])
+    );
 
     liveCustomers = customerRows.map((u) => {
       const st = statsByEmail.get(u.email.toLowerCase());

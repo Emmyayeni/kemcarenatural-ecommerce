@@ -10,6 +10,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import { TrendingUp } from "lucide-react";
+
 interface RevenueChartProps {
   data?: Array<{
     name: string;
@@ -18,12 +20,30 @@ interface RevenueChartProps {
 }
 
 export function RevenueChart({ data = [] }: RevenueChartProps) {
+  const hasRevenue = data.some((d) => d.revenue > 0);
+
+  if (data.length === 0 || !hasRevenue) {
+    return (
+      <div className="flex h-[280px] w-full flex-col items-center justify-center rounded-xl border border-dashed border-light-border bg-cream/30 px-6 text-center">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-forest">
+          <TrendingUp className="h-5 w-5" />
+        </span>
+        <p className="mt-3 text-xs font-semibold text-charcoal">
+          No sales recorded yet
+        </p>
+        <p className="mt-1 max-w-xs text-[11px] text-muted-grey">
+          Daily revenue will appear here once paid orders come in.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="h-[280px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
           data={data}
-          margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+          margin={{ top: 10, right: 12, left: 4, bottom: 0 }}
         >
           <defs>
             <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
@@ -43,9 +63,10 @@ export function RevenueChart({ data = [] }: RevenueChartProps) {
             tick={{ fill: "#727970", fontSize: 11 }}
           />
           <YAxis
+            width={48}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "#727970", fontSize: 11 }}
+            tick={{ fill: "#687067", fontSize: 11 }}
             tickFormatter={(value) => `₦${(value / 1000).toFixed(0)}k`}
           />
           <Tooltip

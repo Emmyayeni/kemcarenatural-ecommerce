@@ -52,7 +52,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col bg-ivory shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-light-border bg-white px-6 py-4">

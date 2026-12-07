@@ -1,4 +1,4 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -6,6 +6,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { authConfig } from "./auth.config";
+
+export class EmailNotVerifiedError extends CredentialsSignin {
+  code = "EMAIL_NOT_VERIFIED";
+}
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -46,10 +50,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
           const user = userList[0];
           if (!user || !user.passwordHash) return null;
-          if (user.status !== "ACTIVE") return null;
 
           const isPasswordValid = await verifyPassword(password, user.passwordHash);
           if (!isPasswordValid) return null;
+
+          if (user.status === "PENDING_VERIFICATION") {
+            throw new EmailNotVerifiedError();
+          }
+          if (user.status !== "ACTIVE") return null;
 
           return {
             id: user.id,
@@ -57,8 +65,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             image: user.image,
             role: user.role,
+            tokenVersion: user.tokenVersion,
           };
         } catch (error) {
+          if (error instanceof EmailNotVerifiedError) {
+            throw error;
+          }
           console.error("Auth authorization error:", error);
           return null;
         }

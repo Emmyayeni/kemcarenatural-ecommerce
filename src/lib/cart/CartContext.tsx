@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
+import { createLocalStorageStore } from "@/lib/local-storage-store";
 
 export interface CartItem {
   productId: string;
@@ -27,38 +28,17 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_STORAGE_KEY = "kemcare_cart_items_v1";
+const cartStore = createLocalStorageStore<CartItem[]>(CART_STORAGE_KEY, []);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load cart from localStorage on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(CART_STORAGE_KEY);
-      if (stored) {
-        setItems(JSON.parse(stored));
-      }
-    } catch (e) {
-      console.error("Failed to load cart from storage", e);
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
-
-  // Save cart to localStorage on changes
-  useEffect(() => {
-    if (isLoaded) {
-      try {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
-      } catch (e) {
-        console.error("Failed to persist cart", e);
-      }
-    }
-  }, [items, isLoaded]);
+  const items = useSyncExternalStore(
+    cartStore.subscribe,
+    cartStore.getSnapshot,
+    cartStore.getServerSnapshot
+  );
 
   const addItem = (item: Omit<CartItem, "quantity">, quantity = 1) => {
-    setItems((prev) => {
+    cartStore.update((prev) => {
       const existingIndex = prev.findIndex(
         (i) => i.productId === item.productId && i.variantId === (item.variantId ?? null)
       );
@@ -89,7 +69,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeItem = (productId: string, variantId?: string | null) => {
-    setItems((prev) =>
+    cartStore.update((prev) =>
       prev.filter(
         (i) => !(i.productId === productId && i.variantId === (variantId ?? null))
       )
@@ -106,7 +86,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    setItems((prev) =>
+    cartStore.update((prev) =>
       prev.map((i) => {
         if (i.productId === productId && i.variantId === (variantId ?? null)) {
           return {
@@ -120,7 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const clearCart = () => {
-    setItems([]);
+    cartStore.update(() => []);
   };
 
   const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Tag, Users, Mail, Check, X } from "lucide-react";
+import { Plus, Tag, Mail, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createCouponAdmin } from "@/services/promotion.service";

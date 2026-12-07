@@ -42,14 +42,33 @@ function buildShopHref(params: {
   return qs ? `/shop?${qs}` : "/shop";
 }
 
+function toShopProduct(product: (typeof PLACEHOLDER_PRODUCTS)[number]) {
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    basePrice: product.basePrice,
+    salePrice: product.salePrice,
+    images: [{ url: product.imageUrl }],
+    inventory: { availableQuantity: product.stock },
+    productCategories: [
+      { category: { name: product.category, slug: product.categorySlug } },
+    ],
+  };
+}
+
+type ShopProduct =
+  | Awaited<ReturnType<typeof getPublishedProducts>>[number]
+  | ReturnType<typeof toShopProduct>;
+
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
   const activeCategory = params.category;
   const searchQuery = params.search;
   const activeSort = params.sort || "newest";
 
-  let productsList: any[] = [];
-  let categoriesList: any[] = [];
+  let productsList: ShopProduct[] = [];
+  let categoriesList: Awaited<ReturnType<typeof getAllCategories>> = [];
 
   try {
     [productsList, categoriesList] = await Promise.all([
@@ -65,18 +84,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
   // Graceful fallback for initial zero-database state
   if (productsList.length === 0 && !activeCategory && !searchQuery) {
-    productsList = PLACEHOLDER_PRODUCTS.map((p) => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      basePrice: p.basePrice,
-      salePrice: p.salePrice,
-      images: [{ url: p.imageUrl }],
-      inventory: { availableQuantity: p.stock },
-      productCategories: [
-        { category: { name: p.category, slug: p.categorySlug } },
-      ],
-    }));
+    productsList = PLACEHOLDER_PRODUCTS.map(toShopProduct);
   } else if (productsList.length === 0) {
     const fallbackMatches = PLACEHOLDER_PRODUCTS.filter((p) => {
       if (activeCategory && p.categorySlug !== activeCategory) return false;
@@ -95,18 +103,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     // Only use fallback products if the DB appears completely unseeded
     const allDbProducts = await getPublishedProducts().catch(() => []);
     if (allDbProducts.length === 0) {
-      productsList = fallbackMatches.map((p) => ({
-        id: p.id,
-        name: p.name,
-        slug: p.slug,
-        basePrice: p.basePrice,
-        salePrice: p.salePrice,
-        images: [{ url: p.imageUrl }],
-        inventory: { availableQuantity: p.stock },
-        productCategories: [
-          { category: { name: p.category, slug: p.categorySlug } },
-        ],
-      }));
+      productsList = fallbackMatches.map(toShopProduct);
     }
   }
 
@@ -266,15 +263,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {productsList.map((product) => {
             const primaryImg =
-              product.imageUrl ||
               product.images?.[0]?.url ||
               "/images/moringa-powder.jpg";
             const categoryName =
-              product.category ||
               product.productCategories?.[0]?.category?.name ||
               "Natural Wellness";
             const availableStock =
-              product.stock ?? product.inventory?.availableQuantity ?? 10;
+              product.inventory?.availableQuantity ?? 10;
 
             return (
               <ProductCard

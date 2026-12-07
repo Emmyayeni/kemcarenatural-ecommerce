@@ -8,48 +8,12 @@ import {
 
 export const instant = false;
 
-const sampleShipments: DeliveryOrderRow[] = [
-  {
-    id: "ord-1",
-    orderNumber: "KEM-104921",
-    customer: "Amaka Adeleke",
-    destination: "14 Admiralty Way, Lekki Phase 1, Lagos",
-    courierName: "GIG Logistics Lagos",
-    trackingRef: "GIG-LOS-9921",
-    status: "READY_TO_SHIP",
-    notes: "Security gate call required upon arrival",
-    isLive: false,
-  },
-  {
-    id: "ord-2",
-    orderNumber: "KEM-104920",
-    customer: "Babatunde Fashola",
-    destination: "7 Isaac John Street, Ikeja GRA, Lagos",
-    courierName: "Speedaf Express",
-    trackingRef: "SPD-NG-8890",
-    status: "SHIPPED",
-    notes: "Left Ikeja dispatch hub 10:30 AM",
-    isLive: false,
-  },
-  {
-    id: "ord-4",
-    orderNumber: "KEM-104918",
-    customer: "Ibrahim Shehu",
-    destination: "Nassarawa GRA, Kano",
-    courierName: "DHL Express Nigeria",
-    trackingRef: "DHL-991204123",
-    status: "DELIVERED",
-    notes: "Signed by recipient",
-    isLive: false,
-  },
-];
-
 export default async function AdminDeliveryPage() {
   await requireAdmin();
 
   const [settings, liveOrdersRaw] = await Promise.all([
     getStoreSettings(),
-    getAdminOrders({ limit: 50 }).catch(() => []),
+    getAdminOrders({ limit: 50 }),
   ]);
 
   const liveShipments: DeliveryOrderRow[] = (liveOrdersRaw ?? []).map((o) => {

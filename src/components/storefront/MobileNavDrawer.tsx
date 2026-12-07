@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, Leaf, Search, User, ShoppingBag, Phone, Mail } from "lucide-react";
+import { Menu, X, Search, User, ShoppingBag, Phone, Mail } from "lucide-react";
 import { useCart } from "@/lib/cart/CartContext";
 
 interface MobileNavDrawerProps {
@@ -17,12 +17,7 @@ interface MobileNavDrawerProps {
 
 export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const { totalItems } = useCart();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const accountHref = user
     ? user.role === "ADMIN"
@@ -42,8 +37,8 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
       </button>
 
       {/* Drawer Overlay (portaled to document.body to escape header backdrop-blur containing block) */}
-      {mounted &&
-        isOpen &&
+      {isOpen &&
+        typeof document !== "undefined" &&
         createPortal(
           <div className="fixed inset-0 z-[100] flex md:hidden">
             <div

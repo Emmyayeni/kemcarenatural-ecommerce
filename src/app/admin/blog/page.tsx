@@ -20,7 +20,7 @@ export default async function AdminBlogPage() {
       id: a.id,
       title: a.title,
       slug: a.slug,
-      category: a.category?.name || "Botanical Journal",
+      category: a.category?.name || "Botanical Blog",
       author: a.author?.name || "Kemcare Admin",
       views: a.viewsCount ?? 0,
       status: a.status,
@@ -45,7 +45,7 @@ export default async function AdminBlogPage() {
             Editorial CMS
           </span>
           <h1 className="mt-1 text-2xl font-bold text-charcoal font-heading">
-            The Kemcare Journal ({displayArticles.length})
+            Blog ({displayArticles.length})
           </h1>
           <p className="text-xs text-muted-grey">
             Create, edit, publish, and manage wellness essays in Neon PostgreSQL.

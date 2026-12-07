@@ -10,69 +10,10 @@ import {
 
 export const instant = false;
 
-const sampleProducts = [
-  {
-    id: "prod-1",
-    name: "Kemcare Pure Moringa Leaf Powder",
-    sku: "KEM-MOR-250G",
-    category: "Herbal Extracts",
-    price: 850000,
-    salePrice: 750000,
-    stock: 45,
-    status: "PUBLISHED",
-    featured: true,
-    image:
-      "/images/moringa-powder.jpg",
-    slug: "kemcare-pure-moringa-leaf-powder",
-  },
-  {
-    id: "prod-2",
-    name: "Vitality Herbal Tea Infusion",
-    sku: "KEM-TEA-20P",
-    category: "Natural Teas",
-    price: 650000,
-    salePrice: null,
-    stock: 60,
-    status: "PUBLISHED",
-    featured: true,
-    image:
-      "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=300&q=80",
-    slug: "vitality-herbal-tea-infusion",
-  },
-  {
-    id: "prod-3",
-    name: "Organic Cold-Pressed Neem Oil",
-    sku: "KEM-OIL-100ML",
-    category: "Botanical Oils",
-    price: 520000,
-    salePrice: null,
-    stock: 35,
-    status: "PUBLISHED",
-    featured: false,
-    image:
-      "/images/neem-oil.jpg",
-    slug: "organic-cold-pressed-neem-oil",
-  },
-  {
-    id: "prod-4",
-    name: "Restorative African Shea & Calendula Butter",
-    sku: "KEM-BTR-200G",
-    category: "Body & Balms",
-    price: 780000,
-    salePrice: null,
-    stock: 40,
-    status: "PUBLISHED",
-    featured: true,
-    image:
-      "/images/shea-balm.jpg",
-    slug: "restorative-african-shea-calendula-butter",
-  },
-];
-
 export default async function AdminProductsPage() {
   await requireAdmin();
 
-  let liveProducts: any[] = [];
+  let liveProducts: AdminProductRow[] = [];
   try {
     const raw = await getAllProductsAdmin();
     if (raw && raw.length > 0) {
@@ -134,12 +75,7 @@ export default async function AdminProductsPage() {
       </div>
 
       <ProductsTableClient
-        products={
-          displayProducts.map((p) => ({
-            ...p,
-            categorySlug: p.categorySlug ?? p.category.toLowerCase().replace(/\s+/g, "-"),
-          })) as AdminProductRow[]
-        }
+        products={displayProducts}
       />
     </div>
   );

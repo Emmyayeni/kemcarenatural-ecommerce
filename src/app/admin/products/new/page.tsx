@@ -7,7 +7,7 @@ export const instant = false;
 export default async function NewProductPage() {
   await requireAdmin();
 
-  let categories: any[] = [];
+  let categories: Awaited<ReturnType<typeof getAllCategories>> = [];
   try {
     categories = await getAllCategories();
   } catch (err) {

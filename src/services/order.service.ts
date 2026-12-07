@@ -1,10 +1,8 @@
 "use server";
 
-import { db } from "@/db";
+import { db, transactionDb } from "@/db";
 import { orders, orderItems, orderStatusHistory, payments } from "@/db/schema";
-import { inventory, inventoryMovements } from "@/db/schema";
-import { products } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getCurrentUser, requireAdmin } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 
@@ -62,7 +60,7 @@ export async function createOrder(input: CheckoutInput): Promise<{
     const paymentReference = generatePaymentReference(input.paymentGateway);
 
     // Create the order and payment record in a transaction
-    const result = await db.transaction(async (tx) => {
+    const result = await transactionDb.transaction(async (tx) => {
       // 1. Insert the order
       const [newOrder] = await tx
         .insert(orders)
@@ -195,7 +193,7 @@ export async function verifyPaystackPayment(reference: string): Promise<{
     }
 
     // Update payment & order status in DB
-    await db.transaction(async (tx) => {
+    await transactionDb.transaction(async (tx) => {
       const [payment] = await tx
         .update(payments)
         .set({

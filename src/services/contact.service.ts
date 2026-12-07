@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { db } from "@/db";
+import { transactionDb } from "@/db";
 import { notifications, outboxEvents } from "@/db/schema";
 
 const contactSchema = z.object({
@@ -26,7 +26,7 @@ export async function submitContactEnquiry(input: {
   }
 
   try {
-    await db.transaction(async (tx) => {
+    await transactionDb.transaction(async (tx) => {
       await tx.insert(notifications).values({
         recipientEmail: "wellness@kemcarenatural.com",
         title: `Contact Enquiry: ${parsed.data.subject}`,

@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/db";
+import { db, transactionDb } from "@/db";
 import { inventory, inventoryMovements, auditLogs } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/permissions";
@@ -47,7 +47,7 @@ export async function adjustInventoryStock(input: {
   }
 
   try {
-    const res = await db.transaction(async (tx) => {
+    const res = await transactionDb.transaction(async (tx) => {
       const [row] = await tx
         .select()
         .from(inventory)
