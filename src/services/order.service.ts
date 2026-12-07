@@ -1,17 +1,21 @@
 "use server";
 
 import { db, transactionDb } from "@/db";
-import { orders, orderItems, orderStatusHistory, payments } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import {
+  orders,
+  orderItems,
+  orderStatusHistory,
+  payments,
+  products,
+} from "@/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 import { getCurrentUser, requireAdmin } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
+import { validateCoupon } from "@/services/promotion.service";
 
 export interface CartItemInput {
   productId: string;
-  productName: string;
-  sku: string;
-  imageUrl?: string | null;
-  unitPrice: number; // Kobo
+  variantId?: string | null;
   quantity: number;
 }
 
@@ -22,11 +26,7 @@ export interface CheckoutInput {
   streetAddress: string;
   city: string;
   state: string;
-  deliveryFee: number; // Kobo
-  subtotal: number; // Kobo
-  discountAmount?: number; // Kobo
   couponCode?: string;
-  totalAmount: number; // Kobo
   paymentGateway: "PAYSTACK" | "OPAY";
   customerNotes?: string;
   items: CartItemInput[];
@@ -54,6 +54,114 @@ export async function createOrder(input: CheckoutInput): Promise<{
   error?: string;
 }> {
   try {
+    if (
+      !input ||
+      !Array.isArray(input.items) ||
+      input.items.length === 0 ||
+      input.items.some(
+        (item) =>
+          !item ||
+          typeof item.productId !== "string" ||
+          !item.productId.trim() ||
+          !Number.isSafeInteger(item.quantity) ||
+          item.quantity < 1 ||
+          item.quantity > 2_147_483_647
+      ) ||
+      (input.paymentGateway !== "PAYSTACK" && input.paymentGateway !== "OPAY")
+    ) {
+      return { success: false, error: "Please check your order details and try again." };
+    }
+
+    const productIds = [...new Set(input.items.map((item) => item.productId))];
+    const catalogProducts = await db.query.products.findMany({
+      where: inArray(products.id, productIds),
+      with: {
+        images: {
+          orderBy: (images, { asc }) => [asc(images.displayOrder)],
+          limit: 1,
+        },
+        variants: true,
+      },
+    });
+
+    if (
+      catalogProducts.length !== productIds.length ||
+      catalogProducts.some((product) => !product.isPublished)
+    ) {
+      return { success: false, error: "One or more products are unavailable." };
+    }
+
+    const productsById = new Map(
+      catalogProducts.map((product) => [product.id, product])
+    );
+    const pricedItems = input.items.map((item) => {
+      const product = productsById.get(item.productId);
+      if (!product) {
+        throw new Error("Checkout product was not found.");
+      }
+
+      const variant = item.variantId
+        ? product.variants.find(
+            (candidate) =>
+              candidate.id === item.variantId && candidate.isPublished
+          )
+        : undefined;
+      if (item.variantId && !variant) {
+        throw new Error("Checkout variant is unavailable.");
+      }
+
+      const unitPrice =
+        variant?.priceOverride ?? product.salePrice ?? product.basePrice;
+      const lineTotal = unitPrice * item.quantity;
+      if (
+        !Number.isSafeInteger(unitPrice) ||
+        unitPrice < 0 ||
+        !Number.isSafeInteger(lineTotal)
+      ) {
+        throw new Error("Checkout price is invalid.");
+      }
+
+      return {
+        productId: product.id,
+        variantId: variant?.id ?? null,
+        productNameSnapshot: variant
+          ? `${product.name} (${variant.name})`
+          : product.name,
+        skuSnapshot: variant?.sku ?? product.sku,
+        imageUrlSnapshot: product.images[0]?.url ?? null,
+        unitPrice,
+        quantity: item.quantity,
+        lineTotal,
+      };
+    });
+
+    const subtotal = pricedItems.reduce(
+      (sum, item) => sum + item.lineTotal,
+      0
+    );
+    if (!Number.isSafeInteger(subtotal) || subtotal > 2_147_483_647) {
+      return { success: false, error: "Your order total is too large." };
+    }
+
+    let discountAmount = 0;
+    if (input.couponCode?.trim()) {
+      const coupon = await validateCoupon(input.couponCode, subtotal);
+      if (!coupon.valid) {
+        return {
+          success: false,
+          error: coupon.message ?? "The coupon code is invalid.",
+        };
+      }
+      discountAmount = coupon.discountAmountKobo ?? 0;
+    }
+
+    const deliveryFee =
+      subtotal >= 3_500_000 ? 0 : input.state === "Lagos" ? 250_000 : 450_000;
+    const totalAmount = subtotal - discountAmount + deliveryFee;
+    if (!Number.isSafeInteger(totalAmount) || totalAmount > 2_147_483_647) {
+      return { success: false, error: "Your order total is too large." };
+    }
+
     const user = await getCurrentUser();
 
     const orderNumber = generateOrderNumber();
@@ -71,10 +179,10 @@ export async function createOrder(input: CheckoutInput): Promise<{
           customerPhone: input.customerPhone,
           customerName: input.customerName,
           currency: "NGN",
-          subtotal: input.subtotal,
-          discountAmount: input.discountAmount ?? 0,
-          deliveryFee: input.deliveryFee,
-          totalAmount: input.totalAmount,
+          subtotal,
+          discountAmount,
+          deliveryFee,
+          totalAmount,
           shippingAddress: {
             street: input.streetAddress,
             city: input.city,
@@ -91,15 +199,16 @@ export async function createOrder(input: CheckoutInput): Promise<{
 
       // 2. Insert order items
       await tx.insert(orderItems).values(
-        input.items.map((item) => ({
+        pricedItems.map((item) => ({
           orderId: newOrder.id,
           productId: item.productId,
-          productNameSnapshot: item.productName,
-          skuSnapshot: item.sku,
-          imageUrlSnapshot: item.imageUrl ?? null,
+          variantId: item.variantId,
+          productNameSnapshot: item.productNameSnapshot,
+          skuSnapshot: item.skuSnapshot,
+          imageUrlSnapshot: item.imageUrlSnapshot,
           unitPriceSnapshot: item.unitPrice,
           quantity: item.quantity,
-          lineTotal: item.unitPrice * item.quantity,
+          lineTotal: item.lineTotal,
         }))
       );
 
@@ -117,7 +226,7 @@ export async function createOrder(input: CheckoutInput): Promise<{
         orderId: newOrder.id,
         provider: input.paymentGateway,
         providerReference: paymentReference,
-        amount: input.totalAmount,
+        amount: totalAmount,
         currency: "NGN",
         status: "INITIALIZED",
         metadata: {
@@ -134,7 +243,7 @@ export async function createOrder(input: CheckoutInput): Promise<{
     const paystackPublicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY ?? "";
     const paystackAuthUrl =
       input.paymentGateway === "PAYSTACK"
-        ? `https://checkout.paystack.com/initialize?reference=${paymentReference}&amount=${input.totalAmount}&email=${encodeURIComponent(input.customerEmail)}&public_key=${paystackPublicKey}`
+        ? `https://checkout.paystack.com/initialize?reference=${paymentReference}&amount=${totalAmount}&email=${encodeURIComponent(input.customerEmail)}&public_key=${paystackPublicKey}`
         : null;
 
     return {
@@ -182,19 +291,39 @@ export async function verifyPaystackPayment(reference: string): Promise<{
         status: string;
         reference: string;
         amount: number;
+        currency: string;
         paid_at: string;
         channel: string;
         gateway_response: string;
       };
     };
 
-    if (!data.status || data.data?.status !== "success") {
+    if (
+      !data.status ||
+      data.data?.status !== "success" ||
+      data.data.reference !== reference
+    ) {
+      return { verified: false };
+    }
+
+    const payment = await db.query.payments.findFirst({
+      where: and(
+        eq(payments.provider, "PAYSTACK"),
+        eq(payments.providerReference, reference)
+      ),
+    });
+    if (
+      !payment ||
+      payment.status !== "INITIALIZED" ||
+      payment.amount !== data.data.amount ||
+      payment.currency !== data.data.currency
+    ) {
       return { verified: false };
     }
 
     // Update payment & order status in DB
-    await transactionDb.transaction(async (tx) => {
-      const [payment] = await tx
+    const updatedOrderNumber = await transactionDb.transaction(async (tx) => {
+      const [updatedPayment] = await tx
         .update(payments)
         .set({
           status: "SUCCESS",
@@ -203,10 +332,15 @@ export async function verifyPaystackPayment(reference: string): Promise<{
           paidAt: data.data?.paid_at ? new Date(data.data.paid_at) : new Date(),
           updatedAt: new Date(),
         })
-        .where(eq(payments.providerReference, reference))
+        .where(
+          and(
+            eq(payments.id, payment.id),
+            eq(payments.status, "INITIALIZED")
+          )
+        )
         .returning({ orderId: payments.orderId });
 
-      if (payment?.orderId) {
+      if (updatedPayment?.orderId) {
         const [updatedOrder] = await tx
           .update(orders)
           .set({
@@ -214,22 +348,35 @@ export async function verifyPaystackPayment(reference: string): Promise<{
             fulfilmentStatus: "PROCESSING",
             updatedAt: new Date(),
           })
-          .where(eq(orders.id, payment.orderId))
+          .where(
+            and(
+              eq(orders.id, updatedPayment.orderId),
+              eq(orders.paymentStatus, "PENDING")
+            )
+          )
           .returning({ orderNumber: orders.orderNumber });
 
-        await tx.insert(orderStatusHistory).values({
-          orderId: payment.orderId,
-          type: "PAYMENT",
-          previousStatus: "PENDING",
-          newStatus: "PAID",
-          comment: `Payment verified via Paystack. Gateway: ${data.data?.gateway_response}`,
-        });
+        if (updatedOrder) {
+          await tx.insert(orderStatusHistory).values({
+            orderId: updatedPayment.orderId,
+            type: "PAYMENT",
+            previousStatus: "PENDING",
+            newStatus: "PAID",
+            comment: `Payment verified via Paystack. Gateway: ${data.data?.gateway_response}`,
+          });
+          return updatedOrder.orderNumber;
+        }
 
-        return updatedOrder.orderNumber;
+        return null;
       }
+
+      return null;
     });
 
-    return { verified: true };
+    return {
+      verified: Boolean(updatedOrderNumber),
+      orderNumber: updatedOrderNumber ?? undefined,
+    };
   } catch (err) {
     console.error("verifyPaystackPayment error:", err);
     return { verified: false };
@@ -242,6 +389,8 @@ export async function getAdminOrders(opts?: {
   limit?: number;
   offset?: number;
 }) {
+  await requireAdmin();
+
   return db.query.orders.findMany({
     orderBy: (o, { desc }) => [desc(o.placedAt)],
     limit: opts?.limit ?? 50,
@@ -250,6 +399,8 @@ export async function getAdminOrders(opts?: {
 }
 
 export async function getOrderById(idOrOrderNumber: string) {
+  await requireAdmin();
+
   return db.query.orders.findFirst({
     where: (orders, { or, eq }) =>
       or(eq(orders.id, idOrOrderNumber), eq(orders.orderNumber, idOrOrderNumber)),
@@ -275,6 +426,8 @@ export async function updateOrderFulfilmentStatus(
     | "RETURNED",
   trackingNumber?: string
 ) {
+  await requireAdmin();
+
   const [updated] = await db
     .update(orders)
     .set({
