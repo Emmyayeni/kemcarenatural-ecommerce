@@ -21,6 +21,7 @@ async function AccountNavLink() {
     <>
       <Link
         href={accountHref}
+        prefetch={false}
         aria-label={user ? "Profile" : "Sign in"}
         title={user ? `Signed in as ${user.name || user.email}` : "Sign in"}
         className="flex h-9 w-9 items-center justify-center rounded-full text-charcoal hover:bg-sage/60 hover:text-forest transition-colors"

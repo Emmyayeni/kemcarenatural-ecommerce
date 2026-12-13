@@ -119,6 +119,7 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
               <div className="border-t border-light-border pt-6 space-y-3">
                 <Link
                   href={accountHref}
+                  prefetch={false}
                   onClick={() => setIsOpen(false)}
                   className="flex items-center gap-3 rounded-xl border border-light-border bg-white p-3 text-xs font-semibold text-charcoal shadow-2xs"
                 >
