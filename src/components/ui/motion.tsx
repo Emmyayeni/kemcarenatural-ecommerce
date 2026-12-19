@@ -20,7 +20,7 @@ export function FadeIn({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: yOffset }}
+      initial={prefersReducedMotion ? false : { opacity: 1, y: yOffset }}
       whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{

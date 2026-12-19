@@ -13,7 +13,6 @@ import {
   MaskedTextReveal,
   ExpandingVisual,
 } from "@/components/motion/ScrollPrimitives";
-import { FadeIn } from "@/components/ui/motion";
 import {
   BRAND_IMAGES,
   WELLNESS_CUP_CARDS,
@@ -112,8 +111,8 @@ export default function HomePage() {
 
             {/* Right 4 Botanical Ingredient / Product Cards */}
             <div className="lg:col-span-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {WELLNESS_CUP_CARDS.map((item, idx) => (
-                <FadeIn key={item.name} delay={idx * 0.06} className="h-full">
+              {WELLNESS_CUP_CARDS.map((item) => (
+                <div key={item.name} className="h-full">
                   <Link
                     href={`/product/${item.slug}`}
                     className="group flex h-full flex-col items-center justify-between rounded-xl border border-light-border/60 bg-white p-3.5 text-center shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-forest/25 hover:shadow-md"
@@ -139,7 +138,7 @@ export default function HomePage() {
                       </span>
                     </div>
                   </Link>
-                </FadeIn>
+                </div>
               ))}
             </div>
           </div>
@@ -250,8 +249,8 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {PLACEHOLDER_TESTIMONIALS.map((t, idx) => (
-              <FadeIn key={t.author} delay={idx * 0.08}>
+            {PLACEHOLDER_TESTIMONIALS.map((t) => (
+              <div key={t.author} className="h-full">
                 <div className="flex h-full flex-col justify-between rounded-xl border border-light-border/60 bg-ivory/60 p-6 space-y-4">
                   <Quote className="h-5 w-5 text-gold" />
                   <p className="text-sm leading-relaxed text-charcoal/85">
@@ -262,7 +261,7 @@ export default function HomePage() {
                     <span className="text-muted-grey"> &bull; {t.location}</span>
                   </div>
                 </div>
-              </FadeIn>
+              </div>
             ))}
           </div>
         </div>
@@ -307,7 +306,7 @@ export default function HomePage() {
       {/* 8. Newsletter Community Banner */}
       <section className="bg-ivory pb-16 pt-2">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
-          <FadeIn className="relative overflow-hidden rounded-2xl bg-forest px-6 py-10 sm:px-12 sm:py-14 shadow-md">
+          <div className="relative overflow-hidden rounded-2xl bg-forest px-6 py-10 sm:px-12 sm:py-14 shadow-md">
             <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="flex items-start gap-5 lg:col-span-6">
                 <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-white/10 text-gold">
@@ -331,7 +330,7 @@ export default function HomePage() {
                 />
               </div>
             </div>
-          </FadeIn>
+          </div>
         </div>
       </section>
     </div>
