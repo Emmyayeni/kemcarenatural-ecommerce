@@ -17,7 +17,7 @@ type HomepageArticle =
 
 export function FeaturedProductsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {Array.from({ length: 4 }).map((_, idx) => (
         <div
           key={idx}
@@ -52,7 +52,7 @@ export async function FeaturedProductsGrid() {
 
   if (homepageProducts.length === 0) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {PLACEHOLDER_PRODUCTS.slice(0, 4).map((product) => (
           <div key={product.id} className="h-full">
             <ProductCard
@@ -73,7 +73,7 @@ export async function FeaturedProductsGrid() {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {homepageProducts.map((product) => {
         const img = product.images[0]?.url;
         const secondaryImg = product.images[1]?.url;
