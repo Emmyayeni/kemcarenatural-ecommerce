@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { getPublishedProducts } from "@/repositories/product.repository";
 import { getPublishedArticles } from "@/repositories/article.repository";
 import { ProductCard } from "@/components/product/ProductCard";
-import { FadeIn } from "@/components/ui/motion";
 import {
   BRAND_IMAGES,
   PLACEHOLDER_ARTICLES,
@@ -18,7 +17,7 @@ type HomepageArticle =
 
 export function FeaturedProductsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
       {Array.from({ length: 4 }).map((_, idx) => (
         <div
           key={idx}
@@ -53,9 +52,9 @@ export async function FeaturedProductsGrid() {
 
   if (homepageProducts.length === 0) {
     return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {PLACEHOLDER_PRODUCTS.slice(0, 4).map((product, idx) => (
-          <FadeIn key={product.id} delay={idx * 0.05} className="h-full">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+        {PLACEHOLDER_PRODUCTS.slice(0, 4).map((product) => (
+          <div key={product.id} className="h-full">
             <ProductCard
               id={product.id}
               name={product.name}
@@ -67,22 +66,22 @@ export async function FeaturedProductsGrid() {
               stock={product.stock}
               isAvailable={product.stock > 0}
             />
-          </FadeIn>
+          </div>
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {homepageProducts.map((product, idx) => {
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+      {homepageProducts.map((product) => {
         const img = product.images[0]?.url;
         const secondaryImg = product.images[1]?.url;
         const cat = product.productCategories[0]?.category?.name;
         const stockVal = product.inventory?.availableQuantity ?? 0;
 
         return (
-          <FadeIn key={product.id} delay={idx * 0.05} className="h-full">
+          <div key={product.id} className="h-full">
             <ProductCard
               id={product.id}
               name={product.name}
@@ -95,7 +94,7 @@ export async function FeaturedProductsGrid() {
               stock={stockVal}
               isAvailable={stockVal > 0}
             />
-          </FadeIn>
+          </div>
         );
       })}
     </div>
@@ -139,7 +138,7 @@ export async function JournalArticlesGrid() {
 
   return (
     <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-      {journalArticles.slice(0, 3).map((article, idx) => {
+      {journalArticles.slice(0, 3).map((article) => {
         const img = article.featuredImage || BRAND_IMAGES.products.herbalTea;
         const formattedDate = article.publishedAt
           ? new Date(article.publishedAt).toLocaleDateString("en-US", {
@@ -150,7 +149,7 @@ export async function JournalArticlesGrid() {
           : "Nov 18, 2026";
 
         return (
-          <FadeIn key={article.id} delay={idx * 0.06} className="h-full">
+          <div key={article.id} className="h-full">
             <Link
               href={`/journal/${article.slug}`}
               className="group flex h-full flex-col overflow-hidden rounded-xl border border-light-border/60 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-lg hover:shadow-charcoal/5"
@@ -187,7 +186,7 @@ export async function JournalArticlesGrid() {
                 </div>
               </div>
             </Link>
-          </FadeIn>
+          </div>
         );
       })}
     </div>
