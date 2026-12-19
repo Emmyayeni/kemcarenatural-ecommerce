@@ -94,6 +94,7 @@ export function ProductCard({
                 src={imageUrl}
                 alt={name}
                 fill
+                loading="lazy"
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                 className={`object-cover object-center transition-all duration-500 ${
                   secondaryImageUrl
@@ -106,6 +107,7 @@ export function ProductCard({
                   src={secondaryImageUrl}
                   alt={`${name} alternate view`}
                   fill
+                  loading="lazy"
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   className="object-cover object-center opacity-0 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
                 />
