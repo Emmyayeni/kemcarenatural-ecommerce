@@ -146,7 +146,7 @@ export default function CheckoutPage() {
 
   if (orderComplete) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-2xl px-4 py-14 text-center sm:px-6 sm:py-20 lg:px-10">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage text-forest mb-5">
           <CheckCircle2 className="h-10 w-10" />
         </div>
@@ -194,7 +194,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6 lg:px-10">
         <h1 className="text-2xl font-bold font-heading text-charcoal">
           Your cart is empty
         </h1>
@@ -209,7 +209,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1380px] px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
       <div className="mb-6">
         <Link
           href="/cart"

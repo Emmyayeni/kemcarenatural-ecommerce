@@ -76,9 +76,9 @@ export function PrintInvoiceButton({ order }: { order: InvoiceOrder }) {
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/logo.jpg"
+                  src="/images/logo-badge-christmas.jpg"
                   alt="Kemcare Natural"
-                  className="h-12 w-auto object-contain"
+                  className="h-12 w-12 object-cover"
                 />
               </div>
               <div className="text-right text-xs">

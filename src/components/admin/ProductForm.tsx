@@ -23,6 +23,7 @@ export interface ProductFormInitialData {
   name: string;
   sku: string;
   categoryId?: string | null;
+  categoryIds?: string[];
   shortDescription?: string | null;
   description?: string | null;
   ingredients?: string | null;
@@ -59,8 +60,13 @@ export function ProductForm({
   // Form State
   const [name, setName] = useState(initialData?.name ?? "");
   const [sku, setSku] = useState(initialData?.sku ?? "");
-  const [categoryId, setCategoryId] = useState(
-    initialData?.categoryId ?? categories[0]?.id ?? ""
+  const [categoryIds, setCategoryIds] = useState<string[]>(
+    initialData?.categoryIds ??
+      (initialData?.categoryId
+        ? [initialData.categoryId]
+        : categories[0]?.id
+          ? [categories[0].id]
+          : [])
   );
   const [shortDescription, setShortDescription] = useState(
     initialData?.shortDescription ?? ""
@@ -195,7 +201,7 @@ export function ProductForm({
       const payload: CreateProductInput = {
         name,
         sku: sku.trim().toUpperCase(),
-        categoryId: categoryId || undefined,
+        categoryIds,
         shortDescription: shortDescription || undefined,
         description: description || undefined,
         ingredients: ingredients || undefined,
@@ -323,20 +329,35 @@ export function ProductForm({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold uppercase text-charcoal/70">
-                  Category
+                  Categories
                 </label>
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-black/15 bg-white px-3 py-2 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
-                >
-                  <option value="">Select Category</option>
+                <div className="max-h-40 space-y-2 overflow-y-auto rounded-lg border border-black/15 bg-white p-3">
                   {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <label
+                      key={c.id}
+                      className="flex items-center gap-2 text-xs text-charcoal"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={categoryIds.includes(c.id)}
+                        onChange={(event) =>
+                          setCategoryIds((current) =>
+                            event.target.checked
+                              ? Array.from(new Set([...current, c.id]))
+                              : current.filter((id) => id !== c.id)
+                          )
+                        }
+                        className="h-4 w-4 rounded border-black/20 text-forest focus:ring-forest"
+                      />
                       {c.name}
-                    </option>
+                    </label>
                   ))}
-                </select>
+                  {categories.length === 0 && (
+                    <span className="text-xs text-muted-grey">
+                      No categories available.
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -353,15 +374,18 @@ export function ProductForm({
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold uppercase text-charcoal/70">
-                Full Description
+                Full Description (Markdown)
               </label>
               <textarea
                 rows={5}
-                placeholder="Elaborate on botanical origin, harvest method, and holistic uses..."
+                placeholder="Use headings, paragraphs, **bold**, *italic*, and - list items."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-xl border border-black/15 p-3 text-xs text-charcoal focus:outline-none focus:ring-2 focus:ring-forest"
               />
+              <p className="text-[11px] text-muted-grey">
+                Use Markdown formatting; HTML is not required.
+              </p>
             </div>
           </div>
 

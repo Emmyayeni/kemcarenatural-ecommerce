@@ -11,15 +11,26 @@ import {
 } from "@/db/schema";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
 import { requireAdmin } from "@/lib/permissions";
+import { slugify } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 
-function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+async function generateUniqueProductSlug(name: string): Promise<string> {
+  const baseSlug = slugify(name, 50) || "product";
+  const existing = await db
+    .select({ slug: products.slug })
+    .from(products)
+    .where(or(eq(products.slug, baseSlug), ilike(products.slug, `${baseSlug}-%`)));
+
+  const taken = new Set(existing.map((row) => row.slug));
+  if (!taken.has(baseSlug)) {
+    return baseSlug;
+  }
+
+  let suffix = 2;
+  while (taken.has(`${baseSlug}-${suffix}`)) {
+    suffix += 1;
+  }
+  return `${baseSlug}-${suffix}`;
 }
 
 export async function getAllProductsAdmin(opts?: {
@@ -67,6 +78,7 @@ export interface CreateProductInput {
   name: string;
   sku: string;
   categoryId?: string;
+  categoryIds?: string[];
   shortDescription?: string;
   description?: string;
   ingredients?: string;
@@ -93,7 +105,7 @@ export async function createProduct(input: CreateProductInput): Promise<{
   await requireAdmin();
 
   try {
-    const slug = slugify(input.name);
+    const slug = await generateUniqueProductSlug(input.name);
     const productId = randomUUID();
     const imageUrls = input.imageUrls ?? (input.imageUrl ? [input.imageUrl] : []);
 
@@ -117,11 +129,19 @@ export async function createProduct(input: CreateProductInput): Promise<{
         metaDescription: input.metaDescription ?? null,
       });
 
-      if (input.categoryId) {
-        await tx.insert(productCategories).values({
-          productId,
-          categoryId: input.categoryId,
-        });
+      const categoryIds = Array.from(
+        new Set(
+          input.categoryIds ??
+            (input.categoryId ? [input.categoryId] : [])
+        )
+      );
+      if (categoryIds.length > 0) {
+        await tx.insert(productCategories).values(
+          categoryIds.map((categoryId) => ({
+            productId,
+            categoryId,
+          }))
+        );
       }
 
       if (imageUrls.length > 0) {
@@ -229,16 +249,22 @@ export async function updateProduct(
         })
         .where(eq(products.id, productId));
 
-      if (input.categoryId !== undefined) {
+      const categoryIds =
+        input.categoryIds ??
+        (input.categoryId !== undefined ? [input.categoryId] : undefined);
+      if (categoryIds !== undefined) {
         await tx
           .delete(productCategories)
           .where(eq(productCategories.productId, productId));
 
-        if (input.categoryId) {
-          await tx.insert(productCategories).values({
-            productId,
-            categoryId: input.categoryId,
-          });
+        const uniqueCategoryIds = Array.from(new Set(categoryIds.filter(Boolean)));
+        if (uniqueCategoryIds.length > 0) {
+          await tx.insert(productCategories).values(
+            uniqueCategoryIds.map((categoryId) => ({
+              productId,
+              categoryId,
+            }))
+          );
         }
       }
 

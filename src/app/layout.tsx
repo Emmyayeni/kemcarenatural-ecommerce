@@ -63,9 +63,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${inter.variable} ${playfair.variable} h-full antialiased`}
+      className={`${geist.variable} ${inter.variable} ${playfair.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col font-body bg-ivory text-charcoal selection:bg-sage selection:text-forest">
+      <body className="min-h-screen flex flex-col font-body bg-ivory text-charcoal selection:bg-sage selection:text-forest">
         <WishlistProvider>
           <CartProvider>{children}</CartProvider>
         </WishlistProvider>

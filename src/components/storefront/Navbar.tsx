@@ -52,19 +52,19 @@ export function Navbar() {
     <div className="sticky top-0 z-40 w-full">
       {/* Main Header */}
       <header className="w-full border-b border-charcoal/5 bg-[#F7F6F0]/80 backdrop-blur-md transition-all">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between px-4 sm:px-6 lg:px-10">
           {/* Brand Logo */}
           <Link
             href="/"
             className="flex items-center gap-2.5 group"
           >
-            <div className="relative h-10 w-10 overflow-hidden rounded-full border border-forest/20 bg-white shadow-2xs transition-transform group-hover:scale-105">
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-forest/20 shadow-2xs transition-transform group-hover:scale-105">
               <Image
-                src="/images/logo-badge.jpg"
+                src="/images/logo-badge-christmas.jpg"
                 alt="Kemcare Natural"
                 width={40}
                 height={40}
-                className="h-full w-full object-cover"
+                className="h-full w-full scale-[1.14] rounded-full object-cover"
                 priority
               />
             </div>

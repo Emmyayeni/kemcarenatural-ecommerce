@@ -35,7 +35,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1380px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
       <div className="max-w-2xl">
         <span className="text-xs font-semibold uppercase tracking-wider text-forest">
           Customer Care & Enquiries

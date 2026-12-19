@@ -41,12 +41,19 @@ export function SmoothScrollProvider({
     gsap.ticker.lagSmoothing(0);
 
     const handleResize = () => {
+      lenis.resize();
       ScrollTrigger.refresh();
     };
+    const handleScrollTriggerRefresh = () => {
+      lenis.resize();
+    };
+
     window.addEventListener("resize", handleResize);
+    ScrollTrigger.addEventListener("refresh", handleScrollTriggerRefresh);
 
     return () => {
       window.removeEventListener("resize", handleResize);
+      ScrollTrigger.removeEventListener("refresh", handleScrollTriggerRefresh);
       gsap.ticker.remove(updateLenis);
       lenis.destroy();
     };

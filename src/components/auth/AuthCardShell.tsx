@@ -25,7 +25,7 @@ export function AuthCardShell({
           >
             <div className="relative h-16 w-16 overflow-hidden rounded-full border border-sage/70 bg-white shadow-xs transition-transform group-hover:scale-105">
               <Image
-                src="/images/logo-badge.jpg"
+                src="/images/logo-badge-christmas.jpg"
                 alt="Kemcare Natural"
                 width={64}
                 height={64}

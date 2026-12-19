@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart/CartContext";
 import { useWishlist } from "@/lib/cart/WishlistContext";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, ShoppingBag, Check, ShieldCheck, Truck, Heart } from "lucide-react";
+import {
+  Minus,
+  Plus,
+  ShoppingBag,
+  Check,
+  Heart,
+  Leaf,
+  Truck,
+  ShieldCheck,
+} from "lucide-react";
 
 interface ProductPurchaseSectionProps {
   productId: string;
@@ -41,12 +50,36 @@ export function ProductPurchaseSection({
   );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   const wishlisted = isInWishlist(productId);
 
   const activeVariantObj = variants.find((v) => v.id === selectedVariant);
   const activePrice = activeVariantObj?.priceOverride ?? salePrice ?? basePrice;
-  const hasDiscount = salePrice && salePrice < basePrice;
+  const hasDiscount = Boolean(
+    salePrice && salePrice < basePrice && !activeVariantObj?.priceOverride
+  );
+  const discountPercent = hasDiscount
+    ? Math.round(((basePrice - (salePrice ?? basePrice)) / basePrice) * 100)
+    : 0;
+
+  useEffect(() => {
+    const target = ctaRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const rect = entry.boundingClientRect;
+        // Show sticky mobile bar only after the main CTA scrolls above the viewport
+        setShowStickyBar(!entry.isIntersecting && rect.bottom < 0);
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   const handleAddToCart = () => {
     if (stock <= 0) return;
@@ -69,173 +102,210 @@ export function ProductPurchaseSection({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Price Header */}
-      <div className="flex items-baseline gap-3">
-        <span className="text-3xl font-bold text-charcoal font-heading">
-          {formatPrice(activePrice)}
-        </span>
-        {hasDiscount && (
-          <span className="text-base text-charcoal/45 line-through">
-            {formatPrice(basePrice)}
-          </span>
+    <>
+      <div className="space-y-6">
+        {/* Price & Stock */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-3xl font-bold tracking-tight text-forest sm:text-4xl font-heading">
+              {formatPrice(activePrice)}
+            </span>
+            {hasDiscount && (
+              <>
+                <span className="text-sm text-muted-grey line-through">
+                  {formatPrice(basePrice)}
+                </span>
+                <span className="rounded-full bg-sage px-2.5 py-0.5 text-[11px] font-semibold text-forest">
+                  Save {discountPercent}%
+                </span>
+              </>
+            )}
+          </div>
+
+          <div>
+            {stock > 5 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sage/75 px-3 py-1 text-[11px] font-semibold text-forest">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                In stock
+              </span>
+            ) : stock > 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Only {stock} left
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                Out of stock
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Variants */}
+        {variants.length > 0 && (
+          <div className="space-y-2.5">
+            <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-charcoal/70">
+              Select Option
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {variants.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setSelectedVariant(v.id)}
+                  aria-pressed={selectedVariant === v.id}
+                  className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
+                    selectedVariant === v.id
+                      ? "border-forest bg-forest text-white shadow-xs"
+                      : "border-light-border bg-white text-charcoal/80 hover:border-forest/35 hover:text-forest"
+                  }`}
+                >
+                  {v.name}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
+
+        {/* Quantity + Add to Cart + Wishlist */}
+        <div ref={ctaRef} className="flex items-center gap-2.5 pt-1">
+          <div className="flex h-12 items-center rounded-full border border-light-border bg-white">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1 || stock <= 0}
+              className="px-3.5 py-3 text-charcoal/70 transition-colors hover:text-forest disabled:opacity-30"
+              aria-label="Decrease quantity"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="w-7 text-center text-sm font-semibold text-charcoal">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
+              disabled={quantity >= stock || stock <= 0}
+              className="px-3.5 py-3 text-charcoal/70 transition-colors hover:text-forest disabled:opacity-30"
+              aria-label="Increase quantity"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="flex-1">
+            <Button
+              size="lg"
+              onClick={handleAddToCart}
+              disabled={stock <= 0}
+              className="h-12 w-full gap-2 rounded-full bg-forest text-sm font-semibold text-white shadow-xs transition-all hover:bg-deep-forest"
+            >
+              {added ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  Added to cart
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-4 w-4" />
+                  Add to cart
+                </>
+              )}
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              toggleWishlist({
+                productId,
+                name,
+                slug,
+                price: activePrice,
+                imageUrl,
+                availableStock: stock,
+              })
+            }
+            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+            title={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all ${
+              wishlisted
+                ? "border-red-200 bg-red-50 text-red-500"
+                : "border-light-border bg-white text-charcoal/70 hover:border-forest/30 hover:text-forest"
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${wishlisted ? "fill-red-500" : ""}`} />
+          </button>
+        </div>
+
+        {/* Mini Trust Strip */}
+        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-ivory/80 p-3.5 text-center">
+          <div className="flex flex-col items-center gap-1">
+            <Leaf className="h-4 w-4 text-forest" />
+            <span className="text-[10px] font-medium text-charcoal/80 leading-tight">
+              Pure Natural
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-1 border-x border-light-border/75 px-1">
+            <Truck className="h-4 w-4 text-forest" />
+            <span className="text-[10px] font-medium text-charcoal/80 leading-tight">
+              Fast Delivery
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <ShieldCheck className="h-4 w-4 text-forest" />
+            <span className="text-[10px] font-medium text-charcoal/80 leading-tight">
+              Quality Assured
+            </span>
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-grey">
+          Free guidance available on every order. View our{" "}
+          <Link
+            href="/shipping-policy"
+            className="font-medium text-forest underline underline-offset-4 transition-colors hover:text-deep-forest"
+          >
+            shipping policy
+          </Link>
+          .
+        </p>
       </div>
 
-      {/* Stock badge */}
-      <div>
-        {stock > 5 ? (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            In stock & ready to ship across Nigeria
-          </span>
-        ) : stock > 0 ? (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            Only {stock} units left in stock
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
-            Currently out of stock
-          </span>
-        )}
-      </div>
-
-      {/* Variant Selector */}
-      {variants.length > 0 && (
-        <div className="space-y-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-charcoal/70">
-            Package Size / Option
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {variants.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setSelectedVariant(v.id)}
-                className={`rounded-lg border px-4 py-2 text-xs font-medium transition-all ${
-                  selectedVariant === v.id
-                    ? "border-forest bg-sage/60 text-forest font-semibold"
-                    : "border-black/15 bg-white text-charcoal/80 hover:border-black/30"
-                }`}
-              >
-                {v.name}
-              </button>
-            ))}
+      {/* Sticky Mobile Add-to-Cart Bar */}
+      {showStickyBar && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-light-border bg-white/95 px-4 py-3 shadow-[0_-4px_20px_rgba(23,61,42,0.08)] backdrop-blur-md lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-medium text-charcoal">{name}</p>
+              <p className="text-sm font-bold text-forest">
+                {formatPrice(activePrice * quantity)}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={handleAddToCart}
+              disabled={stock <= 0}
+              className="h-10 shrink-0 gap-1.5 rounded-full bg-forest px-5 text-xs font-semibold text-white shadow-none hover:bg-deep-forest"
+            >
+              {added ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  Added
+                </>
+              ) : stock <= 0 ? (
+                "Out of stock"
+              ) : (
+                <>
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Add to cart
+                </>
+              )}
+            </Button>
           </div>
         </div>
       )}
-
-      {/* Quantity & CTA */}
-      <div className="flex items-center gap-4 pt-2">
-        <div className="flex items-center rounded-lg border border-black/15 bg-white">
-          <button
-            type="button"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            disabled={quantity <= 1 || stock <= 0}
-            className="p-3 text-charcoal/60 hover:text-charcoal disabled:opacity-30"
-            aria-label="Decrease quantity"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-          <span className="w-10 text-center text-sm font-semibold text-charcoal">
-            {quantity}
-          </span>
-          <button
-            type="button"
-            onClick={() => setQuantity((q) => Math.min(stock, q + 1))}
-            disabled={quantity >= stock || stock <= 0}
-            className="p-3 text-charcoal/60 hover:text-charcoal disabled:opacity-30"
-            aria-label="Increase quantity"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-
-        <motion.div
-          className="flex-1"
-          whileTap={stock <= 0 ? undefined : { scale: 0.97 }}
-          transition={{ type: "spring", stiffness: 500, damping: 25 }}
-        >
-          <Button
-            size="lg"
-            onClick={handleAddToCart}
-            disabled={stock <= 0}
-            className="w-full gap-2 overflow-hidden"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {added ? (
-                <motion.span
-                  key="added"
-                  initial={{ y: 12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -12, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-flex items-center gap-2"
-                >
-                  <motion.span
-                    initial={{ scale: 0.4 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 550, damping: 18 }}
-                  >
-                    <Check className="h-4 w-4" />
-                  </motion.span>
-                  <span>Added to Cart</span>
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="add"
-                  initial={{ y: -12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 12, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="inline-flex items-center gap-2"
-                >
-                  <ShoppingBag className="h-4 w-4" />
-                  <span>Add to Cart</span>
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </Button>
-        </motion.div>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.9 }}
-          onClick={() =>
-            toggleWishlist({
-              productId,
-              name,
-              slug,
-              price: activePrice,
-              imageUrl,
-              availableStock: stock,
-            })
-          }
-          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          title={wishlisted ? "Remove from wishlist" : "Save to wishlist"}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
-            wishlisted
-              ? "border-red-200 bg-red-50 text-red-500"
-              : "border-light-border bg-white text-charcoal/70 hover:border-forest/30 hover:text-forest"
-          }`}
-        >
-          <Heart className={`h-4 w-4 ${wishlisted ? "fill-red-500" : ""}`} />
-        </motion.button>
-      </div>
-
-      {/* Trust & Guarantee Notes */}
-      <div className="space-y-3 rounded-xl border border-black/8 bg-cream/50 p-4 text-xs text-charcoal/75">
-        <div className="flex items-center gap-2.5">
-          <Truck className="h-4 w-4 text-forest shrink-0" />
-          <span>Doorstep dispatch in Abuja (1–2 days) & Nationwide (3–5 days).</span>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <ShieldCheck className="h-4 w-4 text-forest shrink-0" />
-          <span>100% authentic botanical batch verification guarantee.</span>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

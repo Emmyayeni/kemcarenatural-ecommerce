@@ -22,7 +22,7 @@ interface EmailLayoutOptions {
 
 function renderEmailLayout(options: EmailLayoutOptions): string {
   const appUrl = getAppUrl();
-  const logoUrl = `${appUrl}/images/logo-badge.jpg`;
+  const logoUrl = `${appUrl}/images/logo-badge-christmas.jpg`;
   const year = new Date().getFullYear();
 
   return `<!DOCTYPE html>

@@ -54,13 +54,13 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-2.5 font-bold text-forest font-heading"
               >
-                <div className="relative h-8 w-8 overflow-hidden rounded-full border border-sage/70 bg-white shadow-2xs">
+                <div className="relative h-8 w-8 overflow-hidden rounded-full border border-forest/20 bg-white shadow-2xs">
                   <Image
-                    src="/images/logo-badge.jpg"
+                    src="/images/logo-badge-christmas.jpg"
                     alt="Kemcare Natural"
                     width={32}
                     height={32}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full scale-[1.12] object-cover"
                   />
                 </div>
                 <span className="text-sm font-extrabold">Kemcare Natural</span>

@@ -124,7 +124,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
   return (
     <div className="bg-white">
-      <article className="mx-auto max-w-3xl px-4 py-14 sm:py-20 sm:px-6 lg:px-8">
+      <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
         {/* Back button */}
         <nav className="mb-10">
           <Link

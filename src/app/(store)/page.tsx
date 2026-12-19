@@ -58,9 +58,9 @@ export default async function HomePage() {
       <NatureUnfoldsExperience />
 
       {/* 2. Trust & Benefits Horizontal Strip */}
-      <section className="border-y border-light-border bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-light-border lg:grid-cols-4">
+      <section className="border-y border-light-border/60 bg-white">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-light-border/60 lg:grid-cols-4">
             <div className="flex items-center justify-center gap-3 py-6 px-4">
               <Leaf className="h-4 w-4 text-forest shrink-0" />
               <span className="text-xs sm:text-sm font-medium text-charcoal">
@@ -90,8 +90,8 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Wellness in Every Cup (Reference Showcase) */}
-      <section className="bg-ivory py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="bg-ivory py-16 sm:py-20">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Left Intro + Herbal Cup */}
             <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-12 items-center gap-6">
@@ -136,7 +136,7 @@ export default async function HomePage() {
                 <FadeIn key={item.name} delay={idx * 0.06} className="h-full">
                   <Link
                     href={`/product/${item.slug}`}
-                    className="group flex h-full flex-col items-center justify-between rounded-2xl border border-light-border bg-white p-4 text-center shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-forest/30 hover:shadow-md"
+                    className="group flex h-full flex-col items-center justify-between rounded-xl border border-light-border/60 bg-white p-3.5 text-center shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-forest/25 hover:shadow-md"
                   >
                     <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-ivory">
                       <Image
@@ -167,8 +167,8 @@ export default async function HomePage() {
       </section>
 
       {/* 4. About Kemcare Natural / Nature & Ingredients Expansion */}
-      <section className="bg-white py-20 sm:py-28 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className="bg-white py-16 sm:py-24 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-8">
           <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
             <MaskedTextReveal className="lg:col-span-7 space-y-3">
               <div className="overflow-hidden">
@@ -194,7 +194,7 @@ export default async function HomePage() {
           </div>
 
           <ExpandingVisual>
-            <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-3xl border border-light-border bg-sage shadow-sm">
+            <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl border border-light-border/60 bg-sage shadow-sm">
               <Image
                 src={BRAND_IMAGES.ingredients.botanicalExtraction}
                 alt="Botanical extraction and pure herbal ingredients"
@@ -222,8 +222,8 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Featured Products Section */}
-      <section className="bg-ivory py-20 sm:py-28 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="bg-ivory py-16 sm:py-24 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <MaskedTextReveal className="max-w-lg space-y-2.5">
               <div className="overflow-hidden">
@@ -254,6 +254,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {homepageProducts.map((product, idx) => {
               const img = product.images[0]?.url;
+              const secondaryImg = product.images[1]?.url;
               const cat = product.productCategories[0]?.category?.name;
               const stockVal = product.inventory?.availableQuantity ?? 0;
 
@@ -267,6 +268,7 @@ export default async function HomePage() {
                     basePrice={product.basePrice}
                     salePrice={product.salePrice}
                     imageUrl={img}
+                    secondaryImageUrl={secondaryImg}
                     stock={stockVal}
                     isAvailable={stockVal > 0}
                   />
@@ -278,8 +280,8 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Customer Testimonials */}
-      <section className="bg-white py-20 sm:py-24 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="bg-white py-16 sm:py-20 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-10">
           <div className="text-center max-w-xl mx-auto space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
               Community Reflections
@@ -292,7 +294,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {PLACEHOLDER_TESTIMONIALS.map((t, idx) => (
               <FadeIn key={t.author} delay={idx * 0.08}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-light-border bg-ivory/60 p-7 space-y-5">
+                <div className="flex h-full flex-col justify-between rounded-xl border border-light-border/60 bg-ivory/60 p-6 space-y-4">
                   <Quote className="h-5 w-5 text-gold" />
                   <p className="text-sm leading-relaxed text-charcoal/85">
                     &ldquo;{t.quote}&rdquo;
@@ -309,8 +311,8 @@ export default async function HomePage() {
       </section>
 
       {/* 7. Editorial Blog Section */}
-      <section className="bg-ivory py-20 sm:py-28 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="bg-ivory py-16 sm:py-24 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <MaskedTextReveal className="max-w-lg space-y-2.5">
               <div className="overflow-hidden">
@@ -354,7 +356,7 @@ export default async function HomePage() {
                 <FadeIn key={article.id} delay={idx * 0.07} className="h-full">
                   <Link
                     href={`/journal/${article.slug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-light-border bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-lg hover:shadow-charcoal/5"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-light-border/60 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-lg hover:shadow-charcoal/5"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-sage/40">
                       <Image
@@ -395,9 +397,9 @@ export default async function HomePage() {
       </section>
 
       {/* 8. Newsletter Community Banner */}
-      <section className="bg-ivory pb-20 pt-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <FadeIn className="relative overflow-hidden rounded-3xl bg-forest px-6 py-12 sm:px-14 sm:py-16 shadow-md">
+      <section className="bg-ivory pb-16 pt-2">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
+          <FadeIn className="relative overflow-hidden rounded-2xl bg-forest px-6 py-10 sm:px-12 sm:py-14 shadow-md">
             <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
               <div className="flex items-start gap-5 lg:col-span-6">
                 <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-white/10 text-gold">

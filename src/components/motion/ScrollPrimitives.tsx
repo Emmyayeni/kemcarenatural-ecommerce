@@ -80,11 +80,11 @@ export function ExpandingVisual({
         gsap.fromTo(
           el,
           {
-            clipPath: "inset(8% 8% 8% 8% round 36px)",
-            scale: 0.94,
+            clipPath: "inset(3% 3% 3% 3% round 20px)",
+            scale: 0.97,
           },
           {
-            clipPath: "inset(0% 0% 0% 0% round 24px)",
+            clipPath: "inset(0% 0% 0% 0% round 16px)",
             scale: 1,
             ease: "none",
             scrollTrigger: {

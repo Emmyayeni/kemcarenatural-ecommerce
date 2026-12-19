@@ -37,7 +37,9 @@ export default async function EditProductPage({
           id: product.id,
           name: product.name,
           sku: product.sku,
-          categoryId: product.productCategories?.[0]?.category?.id ?? null,
+          categoryIds: product.productCategories
+            ?.map((item) => item.category?.id)
+            .filter((id): id is string => Boolean(id)) ?? [],
           shortDescription: product.shortDescription,
           description: product.description,
           ingredients: product.ingredients,

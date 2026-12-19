@@ -353,7 +353,7 @@ export function AdminMobileDrawer({
               <div className="flex items-center gap-2.5">
                 <div className="relative h-8 w-8 overflow-hidden rounded-full border border-sage/70 bg-white">
                   <Image
-                    src="/images/logo-badge.jpg"
+                    src="/images/logo-badge-christmas.jpg"
                     alt="Kemcare Natural"
                     width={32}
                     height={32}

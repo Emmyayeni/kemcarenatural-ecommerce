@@ -480,7 +480,7 @@ export function NatureUnfoldsExperience() {
           />
 
           {/* Scene A: Exact 12-Column Composition */}
-          <div className="relative z-20 mx-auto grid h-full max-w-7xl grid-cols-12 items-center gap-6 px-8">
+          <div className="relative z-20 mx-auto grid h-full max-w-[1380px] grid-cols-12 items-center gap-6 px-6 lg:px-10">
             {/* Left 6 Cols: Exact Reference Typography & CTAs */}
             <div ref={heroLeftRef} className="col-span-6 space-y-6 pb-6">
               <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-forest/25 bg-sage/60 px-4 py-1.5 text-xs font-medium text-forest">
@@ -663,7 +663,7 @@ export function NatureUnfoldsExperience() {
           {/* Scene C: Editorial Reveal ("NATURE'S WISDOM. BACKED BY RESEARCH.") */}
           <div
             ref={sceneCRef}
-            className="pointer-events-none absolute inset-0 z-20 mx-auto grid h-full max-w-7xl grid-cols-12 items-center gap-10 px-8 opacity-0"
+            className="pointer-events-none absolute inset-0 z-20 mx-auto grid h-full max-w-[1380px] grid-cols-12 items-center gap-10 px-6 lg:px-10 opacity-0"
           >
             {/* Left 5 Cols: Target Slot for the Settled Jar */}
             <div className="col-span-5 flex items-center justify-center">

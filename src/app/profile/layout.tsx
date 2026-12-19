@@ -34,7 +34,7 @@ export default async function CustomerProfileLayout({
   return (
     <div className="flex min-h-screen flex-col bg-cream">
       <Navbar />
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <main className="flex-1 mx-auto w-full max-w-[1380px] px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         {/* Customer Header Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-light-border pb-6 mb-8">
           <div>

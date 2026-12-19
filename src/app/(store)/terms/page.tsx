@@ -1,6 +1,6 @@
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
       <div className="space-y-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-forest">
           Legal Agreement

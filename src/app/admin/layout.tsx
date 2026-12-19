@@ -33,7 +33,7 @@ export default async function AdminLayout({
         <div className="flex h-16 items-center gap-3 border-b border-black/[0.06] px-5">
           <div className="relative h-8 w-8 overflow-hidden rounded-full border border-black/[0.08] bg-white shrink-0">
             <Image
-              src="/images/logo-badge.jpg"
+              src="/images/logo-badge-christmas.jpg"
               alt="Kemcare Natural"
               width={32}
               height={32}
@@ -90,7 +90,7 @@ export default async function AdminLayout({
             <div className="lg:hidden flex items-center gap-2 font-bold text-forest font-heading">
               <div className="relative h-7 w-7 overflow-hidden rounded-full border border-sage/70 bg-white">
                 <Image
-                  src="/images/logo-badge.jpg"
+                  src="/images/logo-badge-christmas.jpg"
                   alt="Kemcare"
                   width={28}
                   height={28}

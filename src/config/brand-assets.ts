@@ -7,7 +7,7 @@
  */
 
 export const BRAND_IMAGES = {
-  logo: "/images/logo-badge.jpg",
+  logo: "/images/logo-badge-christmas.jpg",
   hero: {
     canopyBackdrop: "/images/hero/forest-canopy.jpg",
     bgCurve: "/images/hero/hero-bg-curve.jpg",

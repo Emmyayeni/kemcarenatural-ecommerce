@@ -46,7 +46,7 @@ export default function AboutPage() {
     <div className="bg-ivory overflow-x-clip">
       {/* 1. Editorial Hero */}
       <section className="relative bg-gradient-to-b from-white via-ivory to-sage/40 border-b border-light-border">
-        <div className="mx-auto max-w-5xl px-5 py-20 sm:py-28 sm:px-8 text-center space-y-6">
+        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24 text-center space-y-6">
           <FadeIn className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-sage/80 px-4 py-1.5 text-xs font-medium text-forest">
             <Leaf className="h-3.5 w-3.5 text-forest" />
             <span>Our Story &amp; Approach</span>
@@ -74,8 +74,8 @@ export default function AboutPage() {
       </section>
 
       {/* 2. Expanding Botanical Visual & Philosophy */}
-      <section className="bg-white py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-14">
+      <section className="bg-white py-14 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <MaskedTextReveal className="lg:col-span-6 space-y-3">
               <div className="overflow-hidden">
@@ -124,8 +124,8 @@ export default function AboutPage() {
       </section>
 
       {/* 3. Research & Extraction Standards */}
-      <section className="bg-ivory py-20 sm:py-24 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-12">
+      <section className="bg-ivory py-14 sm:py-20 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-10">
           <MaskedTextReveal className="max-w-xl space-y-2.5">
             <div className="overflow-hidden">
               <span className="reveal-line block text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
@@ -160,8 +160,8 @@ export default function AboutPage() {
       </section>
 
       {/* 4. Four Core Commitments */}
-      <section className="bg-white py-20 sm:py-28 border-t border-light-border">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-12">
+      <section className="bg-white py-14 sm:py-20 lg:py-24 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10 space-y-10">
           <div className="max-w-xl space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
               Our Standards
@@ -197,8 +197,8 @@ export default function AboutPage() {
       </section>
 
       {/* 5. Closing CTA */}
-      <section className="bg-ivory py-16 sm:py-20 border-t border-light-border">
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
+      <section className="bg-ivory py-12 sm:py-16 border-t border-light-border/60">
+        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <FadeIn className="rounded-3xl bg-forest px-6 py-12 sm:px-14 sm:py-16 text-center text-white space-y-6 shadow-md">
             <h2 className="text-2xl sm:text-4xl font-semibold font-heading tracking-tight">
               Begin Your Botanical Ritual
