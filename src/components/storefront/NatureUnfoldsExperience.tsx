@@ -36,7 +36,6 @@ export function NatureUnfoldsExperience() {
   const track = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [enableMotion, setEnableMotion] = useState(false);
   const [index, setIndex] = useState(0);
   const isProduct = index === scenes.length - 1;
   const scene = scenes[Math.min(index, 2)];
@@ -46,7 +45,6 @@ export function NatureUnfoldsExperience() {
     const root = track.current!;
     const hero = root.firstElementChild as HTMLElement;
     const clip = video.current!;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const surface = canvas.current!;
     const useFrames = window.matchMedia("(any-pointer: coarse), (max-width: 860px)").matches;
     const context = useFrames ? surface.getContext("2d") : null;
@@ -78,10 +76,7 @@ export function NatureUnfoldsExperience() {
       const distance = root.offsetHeight - hero.offsetHeight;
       const start = parseFloat(getComputedStyle(hero).top) || 0;
       const offset = start - root.getBoundingClientRect().top;
-      const manual = motion.matches && !enableMotion;
-      const progress = manual
-        ? stops[Number(hero.dataset.scene)]
-        : clamp(offset / Math.max(distance * .94, 1));
+      const progress = clamp(offset / Math.max(distance * .94, 1));
       const time = clamp((progress - .045) / .765) * (3 - 1 / 32);
       target = Math.round(time * 32) / 32;
       if (context) paint(Math.round(time * 32));
@@ -89,7 +84,7 @@ export function NatureUnfoldsExperience() {
       root.style.setProperty("--progress", String(progress));
       root.style.setProperty("--film", String(context && painted < 0 ? 0 : clamp(progress / .045)));
       root.style.setProperty("--pack", String(clamp((progress - .79) / .1)));
-      if (!manual) setIndex(progress >= .84 ? 3 : Math.floor(time));
+      setIndex(progress >= .84 ? 3 : Math.floor(time));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -105,39 +100,30 @@ export function NatureUnfoldsExperience() {
     } else {
       clip.src = "/images/hero/rewind.mp4";
     }
-    const observer = new MutationObserver(schedule);
-    observer.observe(hero, { attributes: true, attributeFilter: ["data-scene"] });
     schedule();
     clip.addEventListener("loadedmetadata", schedule);
     clip.addEventListener("seeked", seek);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    motion.addEventListener("change", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
       for (const sheet of sheets) sheet.onload = null;
       clip.removeEventListener("loadedmetadata", schedule);
       clip.removeEventListener("seeked", seek);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      motion.removeEventListener("change", schedule);
     };
-  }, [enableMotion]);
+  }, []);
 
   function move(delta: number) {
     const root = track.current!;
     const hero = root.firstElementChild as HTMLElement;
     const next = (index + delta + scenes.length) % scenes.length;
-    if (!enableMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIndex(next);
-      return;
-    }
     const start = window.scrollY + root.getBoundingClientRect().top - parseFloat(getComputedStyle(hero).top);
     window.scrollTo({ top: start + stops[next] * .94 * (root.offsetHeight - hero.offsetHeight), behavior: "smooth" });
   }
   return (
-    <section ref={track} className="kem-tea-track" data-enabled={enableMotion} aria-label="Kemcare tea ritual">
+    <section ref={track} className="kem-tea-track" aria-label="Kemcare tea ritual">
       <div className="kem-tea-hero" data-scene={index}>
         <div className="kem-tea-art">
           <Image src="/images/hero/tea-ritual.png" alt="A woman sipping warm herbal tea in the morning sun"
@@ -177,10 +163,6 @@ export function NatureUnfoldsExperience() {
           <div><i/></div>
           <span>04</span>
         </div>
-        <button type="button" className="kem-tea-motion" aria-pressed={enableMotion}
-          onClick={() => setEnableMotion(!enableMotion)}>
-          {enableMotion ? "Pause scroll animation" : "Enable scroll animation"}
-        </button>
         <a inert={isProduct} className="kem-tea-scroll" href="#collections"><ArrowDown size={16}/> Scroll to rewind</a>
       </div>
     </section>
