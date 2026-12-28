@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/lib/cart/CartContext";
 import { CartDrawer } from "./CartDrawer";
@@ -24,7 +24,7 @@ export function CartNavButton() {
           animate={{ rotate: 0, scale: 1 }}
           transition={{ type: "spring", stiffness: 450, damping: 18 }}
         >
-          <ShoppingCart className="h-[18px] w-[18px] stroke-[1.75]" />
+          <ShoppingBag className="h-[18px] w-[18px] stroke-[1.75]" />
         </motion.div>
 
         <AnimatePresence mode="popLayout">

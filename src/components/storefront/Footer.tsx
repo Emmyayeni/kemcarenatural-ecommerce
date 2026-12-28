@@ -6,13 +6,13 @@ export function Footer() {
   return (
     <footer className="border-t border-light-border bg-white text-charcoal">
       <div className="mx-auto max-w-[1380px] px-4 py-14 sm:px-6 sm:py-16 lg:px-10">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-12">
           {/* Col 1: Brand Logo & Tagline */}
-          <div className="space-y-3 lg:col-span-4">
+          <div className="space-y-3 col-span-2 lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-forest/20 shadow-2xs transition-transform group-hover:scale-105">
                 <Image
-                  src="/images/logo-badge-christmas.jpg"
+                  src="/images/logo-badge.jpg"
                   alt="Kemcare Natural"
                   width={44}
                   height={44}
@@ -29,7 +29,7 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-xs text-muted-grey pt-1">
-              Nature&apos;s Care, Your Wellness.
+              Nigerian botanicals for everyday rituals.
             </p>
           </div>
 
@@ -49,7 +49,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/journal" className="hover:text-forest transition-colors">
-                  Blog
+                  Journal
                 </Link>
               </li>
               <li>

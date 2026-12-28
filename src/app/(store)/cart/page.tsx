@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart/CartContext";
 import { formatPrice } from "@/lib/utils";
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
 
 const FREE_SHIPPING_THRESHOLD_KOBO = 3500000; // ₦35,000
 
@@ -20,18 +20,16 @@ export default function CartPage() {
           <ShoppingBag className="h-8 w-8" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-charcoal sm:text-3xl font-heading">
-          Your shopping cart is empty
+          Your cart is empty
         </h1>
         <p className="mt-2 text-sm text-charcoal/65">
           Explore our collection of pure Nigerian botanicals, herbal teas, and
           nourishing body balms.
         </p>
         <div className="mt-8">
-          <Link href="/shop">
-            <Button size="lg" className="gap-2">
+          <Link href="/shop" className="kem-button">
               Explore the Collection
               <ArrowRight className="h-4 w-4" />
-            </Button>
           </Link>
         </div>
       </div>
@@ -43,7 +41,7 @@ export default function CartPage() {
       <div className="flex items-center justify-between border-b border-black/10 pb-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-charcoal font-heading">
-            Shopping Cart
+            Shopping cart
           </h1>
           <p className="mt-1 text-sm text-charcoal/65">
             {totalItems} {totalItems === 1 ? "item" : "items"} in your cart
@@ -51,7 +49,7 @@ export default function CartPage() {
         </div>
         <button
           type="button"
-          onClick={clearCart}
+          onClick={() => { if (window.confirm("Remove all items from your cart?")) clearCart(); }}
           className="text-xs font-medium text-charcoal/60 hover:text-red-700 transition-colors"
         >
           Clear all items
@@ -107,7 +105,7 @@ export default function CartPage() {
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-3">
+                <div className="flex flex-wrap items-center gap-3 justify-between pt-3">
                   <div className="flex items-center rounded-lg border border-black/15 bg-cream/30">
                     <button
                       type="button"
@@ -118,7 +116,7 @@ export default function CartPage() {
                           item.variantId
                         )
                       }
-                      className="p-1.5 text-charcoal/60 hover:text-charcoal"
+                      className="p-3 text-charcoal/60 hover:text-charcoal"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="h-3 w-3" />
@@ -136,7 +134,7 @@ export default function CartPage() {
                         )
                       }
                       disabled={item.quantity >= item.availableStock}
-                      className="p-1.5 text-charcoal/60 hover:text-charcoal disabled:opacity-30"
+                      className="p-3 text-charcoal/60 hover:text-charcoal disabled:opacity-30"
                       aria-label="Increase quantity"
                     >
                       <Plus className="h-3 w-3" />
@@ -218,11 +216,9 @@ export default function CartPage() {
               </span>
             </div>
 
-            <Link href="/checkout" className="block w-full">
-              <Button size="lg" className="w-full gap-2">
+            <Link href="/checkout" className="kem-button w-full">
                 Proceed to Checkout
                 <ArrowRight className="h-4 w-4" />
-              </Button>
             </Link>
 
             <div className="flex items-center gap-2 rounded-lg bg-sage/40 p-3 text-xs text-deep-green">

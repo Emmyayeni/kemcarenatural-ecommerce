@@ -1,3 +1,4 @@
+import "../(store)/storefront.css";
 import { requireAuth } from "@/lib/permissions";
 import { logoutAction } from "@/app/(auth)/actions";
 import Link from "next/link";
@@ -32,7 +33,7 @@ export default async function CustomerProfileLayout({
   const user = await requireAuth("/profile");
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream">
+    <div className="kem-profile kem-store flex min-h-screen flex-col bg-cream">
       <Navbar />
       <main className="flex-1 mx-auto w-full max-w-[1380px] px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         {/* Customer Header Banner */}
@@ -40,7 +41,7 @@ export default async function CustomerProfileLayout({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-                Customer Profile
+                My account
               </span>
             </div>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-charcoal font-heading">
@@ -61,7 +62,7 @@ export default async function CustomerProfileLayout({
         </div>
 
         {/* Horizontal Navigation Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8">
+        <div className="flex flex-wrap items-center gap-2 pb-4 mb-4">
           {customerNav.map((item) => {
             const Icon = item.icon;
             return (

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function FAQPage() {
   const faqs = [
     {
@@ -27,37 +29,20 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
-      <div className="text-center space-y-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-forest">
-          Help & Guidance
-        </span>
-        <h1 className="text-3xl font-bold tracking-tight text-charcoal sm:text-4xl font-heading">
-          Frequently Asked Questions
-        </h1>
-        <p className="mt-2 text-xs sm:text-sm text-charcoal/70 max-w-lg mx-auto">
-          Everything you need to know about our Nigerian botanicals, order
-          fulfillment, and storage practices.
-        </p>
+    <div className="kem-faq">
+      <div>
+        <span className="kem-eyebrow">Customer care</span>
+        <h1>Frequently asked <em>questions</em></h1>
+        <Link className="kem-inline" href="/contact">Contact our team →</Link>
       </div>
-
-      <div className="mt-12 space-y-4">
-        {faqs.map((faq, idx) => (
-          <div
-            key={idx}
-            className="rounded-2xl border border-light-border bg-white p-6 shadow-2xs space-y-2"
-          >
-            <h3 className="text-base font-bold text-charcoal font-heading flex items-start gap-2.5">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-forest text-xs font-bold">
-                Q
-              </span>
-              <span>{faq.q}</span>
-            </h3>
-            <p className="pl-8 text-xs sm:text-sm text-charcoal/75 leading-relaxed">
-              {faq.a}
-            </p>
-          </div>
+      <div>
+        {faqs.map(({ q, a }) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
         ))}
+        <Link className="kem-inline" href="/shipping-policy">View delivery information →</Link>
       </div>
     </div>
   );

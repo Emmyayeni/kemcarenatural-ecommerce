@@ -57,7 +57,7 @@ export function ProductImageGallery({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="kem-gallery space-y-3">
       <div className="group relative aspect-square w-full overflow-hidden rounded-2xl border border-light-border/50 bg-white shadow-2xs">
         {activeImage ? (
           <button
@@ -70,9 +70,10 @@ export function ProductImageGallery({
               src={activeImage.url}
               alt={activeImage.altText || productName}
               fill
-              priority
+              quality={92}
+              preload
               sizes="(max-width: 1024px) 100vw, 55vw"
-              className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+              className="object-contain object-center"
             />
             <span className="pointer-events-none absolute bottom-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-charcoal shadow-sm backdrop-blur-xs transition-all sm:opacity-0 sm:group-hover:opacity-100">
               <ZoomIn className="h-4 w-4" />
@@ -104,8 +105,8 @@ export function ProductImageGallery({
                 src={img.url}
                 alt={img.altText || `${productName} view ${idx + 1}`}
                 fill
-                sizes="120px"
-                className="object-cover object-center"
+                sizes="(max-width:640px) 23vw, 145px"
+                className="object-contain object-center"
               />
             </button>
           ))}
@@ -152,7 +153,8 @@ export function ProductImageGallery({
               src={activeImage.url}
               alt={activeImage.altText || productName}
               fill
-              sizes="100vw"
+              quality={92}
+              sizes="(max-width:960px) 96vw, 900px"
               className="object-contain p-2 sm:p-4"
             />
           </div>

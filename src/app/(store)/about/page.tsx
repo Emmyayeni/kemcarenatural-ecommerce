@@ -45,7 +45,7 @@ export default function AboutPage() {
   return (
     <div className="bg-ivory overflow-x-clip">
       {/* 1. Editorial Hero */}
-      <section className="relative bg-gradient-to-b from-white via-ivory to-sage/40 border-b border-light-border">
+      <section className="kem-about">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24 text-center space-y-6">
           <FadeIn className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-sage/80 px-4 py-1.5 text-xs font-medium text-forest">
             <Leaf className="h-3.5 w-3.5 text-forest" />
@@ -54,20 +54,18 @@ export default function AboutPage() {
 
           <FadeIn delay={0.06}>
             <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-tight text-charcoal font-heading leading-[1.04]">
-              Rooted in Nature.
+              Rooted in Nigeria.
               <br />
               Made with{" "}
               <span className="font-serif italic font-normal text-forest">
-                Intention.
+                care.
               </span>
             </h1>
           </FadeIn>
 
           <FadeIn delay={0.12}>
             <p className="mx-auto max-w-2xl text-base sm:text-lg leading-relaxed text-muted-grey">
-              Kemcare Natural was born out of a desire to reconnect modern
-              daily life with honest, unadulterated Nigerian botanical wellness
-              rituals.
+              Our work begins with Nigerian growers and the plants they harvest. We turn those botanicals into teas, powders, oils and balms for daily use.
             </p>
           </FadeIn>
         </div>

@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    qualities: [85, 92],
+    imageSizes: [32, 48, 64, 96, 128, 160, 256, 384, 480],
     remotePatterns: [
       {
         protocol: "https",

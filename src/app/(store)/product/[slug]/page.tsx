@@ -93,7 +93,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
   const canReviewProduct = !("isTemporaryMock" in product && product.isTemporaryMock);
   const currentUser = canReviewProduct ? await getCurrentUser() : null;
-  const images =
+  const isHeartBalance = /heartbalance/i.test(product.name);
+  const images = isHeartBalance
+    ? [{ url: "/images/hero/heartbalance-studio.png", altText: product.name },
+       { url: "/images/hero/heartbalance.jpeg", altText: "HeartBalance Tea label" }, ...product.images]
+    :
     product.images?.length > 0
       ? product.images
       : [{ url: "/images/moringa-powder.jpg", altText: product.name }];
@@ -205,7 +209,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <div className="bg-ivory">
+    <div className="kem-product bg-ivory">
       <div className="mx-auto max-w-[1380px] px-4 pb-16 sm:px-6 sm:pb-24 lg:px-10">
         {/* Breadcrumb */}
         <nav
@@ -231,16 +235,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <span>{categoryName}</span>
           )}
           <ChevronRight className="h-3.5 w-3.5 opacity-50" />
-          <span className="truncate font-medium text-charcoal">{product.name}</span>
+          <span className="truncate font-medium text-charcoal">{product.name.split(" – ")[0]}</span>
         </nav>
 
         {/* Product Hero Split */}
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6 xl:col-span-7">
+          <div className="lg:sticky lg:top-24 lg:col-span-6 xl:col-span-7">
             <ProductImageGallery images={images} productName={product.name} />
           </div>
 
-          <div className="rounded-2xl border border-light-border/50 bg-white p-6 shadow-2xs sm:p-8 lg:sticky lg:top-24 lg:col-span-6 xl:col-span-5">
+          <div className="kem-buy lg:col-span-6 xl:col-span-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               {categorySlug ? (
                 <Link
@@ -293,7 +297,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </div>
 
             <h1 className="text-3xl font-semibold leading-[1.1] tracking-tight text-charcoal sm:text-4xl font-heading">
-              {product.name}
+              {product.name.split(" – ")[0]}
             </h1>
 
             {product.shortDescription && (
@@ -393,7 +397,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            <div className="kem-products">
               {relatedProducts.map((item) => {
                 const img = item.images?.[0]?.url || "/images/moringa-powder.jpg";
                 const secondaryImg = item.images?.[1]?.url;

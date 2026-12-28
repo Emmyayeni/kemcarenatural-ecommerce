@@ -16,38 +16,30 @@ export function AuthCardShell({
   footer,
 }: AuthCardShellProps) {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-7 rounded-2xl border border-black/10 bg-white p-8 shadow-xs sm:p-10">
-        <div className="flex flex-col items-center text-center">
-          <Link
-            href="/"
-            className="mb-4 flex flex-col items-center justify-center group"
-          >
-            <div className="relative h-16 w-16 overflow-hidden rounded-full border border-sage/70 bg-white shadow-xs transition-transform group-hover:scale-105">
-              <Image
-                src="/images/logo-badge-christmas.jpg"
-                alt="Kemcare Natural"
-                width={64}
-                height={64}
-                className="h-full w-full object-cover"
-                priority
-              />
-            </div>
-          </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-charcoal font-heading">
-            {title}
-          </h1>
-          <p className="mt-2 text-sm text-charcoal/70">{subtitle}</p>
+    <main className="kem-auth">
+      <div className="kem-auth-photo">
+        <div className="relative h-full w-full">
+          <Image src="/images/hero/tea-ritual.png" alt="" fill sizes="(max-width: 800px) 1px, 50vw" loading="eager" />
         </div>
-
-        {children}
-
-        {footer && (
-          <div className="border-t border-light-border pt-5 text-center text-sm text-charcoal/70">
-            {footer}
-          </div>
-        )}
       </div>
-    </div>
+      <div className="kem-auth-body">
+        <div className="w-full max-w-md space-y-7">
+          <Link className="inline-flex items-center gap-3 font-serif text-2xl text-forest" href="/">
+            <Image src="/images/logo-badge.jpg" alt="" width={52} height={52} className="rounded-full" />
+            Kemcare Natural
+          </Link>
+          <div>
+            <h1>{title}</h1>
+            <p className="mt-3 text-base text-charcoal/70">{subtitle}</p>
+          </div>
+          {children}
+          {footer && (
+            <div className="border-t border-light-border pt-5 text-center text-sm text-charcoal/70">
+              {footer}
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
   );
 }

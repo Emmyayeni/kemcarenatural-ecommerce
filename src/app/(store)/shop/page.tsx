@@ -1,3 +1,5 @@
+import Image from "next/image";
+import "./shop.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -30,6 +32,13 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 12;
+
+const categoryLabels: Record<string, string> = {
+  "Herbal Extracts & Powders": "Extracts & powders",
+  "Natural Wellness Teas": "Herbal teas",
+  "Pure Botanical Oils": "Botanical oils",
+  "Organic Body & Balms": "Body & balms",
+};
 
 const DEFAULT_CATEGORIES = [
   { name: "Herbal Extracts", slug: "herbal-extracts" },
@@ -217,10 +226,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const rangeEnd = Math.min(totalProducts, currentPage * PAGE_SIZE);
 
   return (
-    <div className="min-h-full bg-ivory">
+    <div className="kem-shop min-h-full">
       {/* Editorial Shop Header */}
-      <section className="border-b border-light-border/70 bg-white">
-        <div className="mx-auto max-w-[1380px] px-4 py-7 sm:px-6 sm:py-10 lg:px-10">
+      <section className="kem-shop-cover">
+        <Image src="/images/ingredients/botanical-extraction.jpg" alt="" fill sizes="60vw" preload />
+        <div className="kem-shop-inner">
           <nav
             aria-label="Breadcrumb"
             className="mb-3 flex items-center gap-1.5 text-xs text-muted-grey sm:mb-4"
@@ -246,37 +256,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div className="max-w-2xl space-y-1.5 sm:space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-gold sm:text-[11px]">
-                <Leaf className="h-3.5 w-3.5 text-forest" />
-                Kemcare Apothecary
-              </span>
-              <h1 className="text-2xl font-semibold tracking-tight text-charcoal sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08] font-heading">
-                {activeCategoryObj ? (
-                  activeCategoryObj.name
-                ) : (
-                  <>
-                    Our Botanical{" "}
-                    <span className="font-serif italic font-normal text-forest">
-                      Formulations
-                    </span>
-                  </>
-                )}
-              </h1>
-              <p className="text-xs leading-relaxed text-muted-grey sm:text-sm lg:text-[15px]">
-                Small-batch herbal teas, nutrient-dense powders, cold-pressed
-                oils, and restorative body care crafted for everyday vitality.
-              </p>
+              <h1>{activeCategoryObj?.name ?? <>The <em>collection</em></>}</h1>
+              <p>Explore our herbal teas, powders, oils and body care.</p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 self-start sm:self-end">
-              <span className="inline-flex items-center rounded-full border border-light-border bg-ivory px-3.5 py-1.5 text-xs font-medium text-charcoal/80">
-                {totalProducts === 0
-                  ? "0 products"
-                  : totalPages > 1
-                  ? `${rangeStart}–${rangeEnd} of ${totalProducts} products`
-                  : `${totalProducts} ${totalProducts === 1 ? "product" : "products"}`}
-              </span>
-            </div>
+
           </div>
         </div>
       </section>
@@ -318,14 +302,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                   : "border border-light-border bg-white text-charcoal/80"
               }`}
             >
-              {cat.name}
+              {categoryLabels[cat.name] ?? cat.name}
             </Link>
           ))}
         </nav>
 
         {/* Filter & Search Toolbar */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-light-border/50 bg-white p-2.5 shadow-2xs sm:p-3.5 lg:p-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="kem-shop-tools">
+          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             {/* Desktop Category Pills */}
             <nav
               aria-label="Product categories"
@@ -358,7 +342,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                       : "border border-light-border bg-white text-charcoal/75 hover:border-forest/30 hover:text-forest"
                   }`}
                 >
-                  {cat.name}
+                  {categoryLabels[cat.name] ?? cat.name}
                 </Link>
               ))}
             </nav>
@@ -374,7 +358,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                   type="search"
                   name="search"
                   defaultValue={searchQuery || ""}
-                  placeholder="Search formulations..."
+                  placeholder="Search products"
                   aria-label="Search products"
                   className="h-10 w-full rounded-full border border-light-border bg-ivory pl-9 pr-4 text-xs text-charcoal placeholder:text-muted-grey outline-none transition focus:border-forest/40 focus:bg-white focus:ring-2 focus:ring-forest/15 sm:text-sm"
                 />
@@ -504,13 +488,18 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           )}
         </div>
 
-        {/* Product Grid */}
+        <p className="kem-shop-count" role="status">
+          {totalPages > 1 && <>{rangeStart}–{rangeEnd} of </>}
+          {totalProducts} {totalProducts === 1 ? "product" : "products"}
+        </p>
         {productsList.length > 0 ? (
           <>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+            <div className="kem-shop-grid kem-products mt-5 sm:mt-7">
               {productsList.map((product) => {
                 const primaryImg =
-                  product.images?.[0]?.url || "/images/moringa-powder.jpg";
+                  /heartbalance/i.test(product.name)
+                    ? "/images/hero/heartbalance-studio.png"
+                    : product.images?.[0]?.url || "/images/moringa-powder.jpg";
                 const secondaryImg = product.images?.[1]?.url;
                 const categoryName =
                   product.productCategories?.[0]?.category?.name ||
@@ -524,7 +513,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     id={product.id}
                     name={product.name}
                     slug={product.slug}
-                    categoryName={categoryName}
+                    categoryName={categoryName.toLowerCase() === "uncategorised" ? undefined : categoryName}
                     basePrice={product.basePrice}
                     salePrice={product.salePrice}
                     imageUrl={primaryImg}

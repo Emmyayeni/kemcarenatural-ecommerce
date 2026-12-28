@@ -82,7 +82,7 @@ export function ProductCard({
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-light-border/50 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/20 hover:shadow-lg hover:shadow-forest/5">
       {/* Product Image Stage */}
-      <div className="relative aspect-square overflow-hidden bg-sage/35">
+      <div className="relative aspect-square overflow-hidden bg-white">
         <Link
           href={`/product/${slug}`}
           className="absolute inset-0"
@@ -95,10 +95,10 @@ export function ProductCard({
                 alt={name}
                 fill
                 loading="lazy"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className={`object-cover object-center transition-all duration-500 ${
+                sizes="(max-width: 639px) 94vw, (max-width: 1023px) 45vw, (max-width: 1500px) 30vw, 480px"
+                className={`object-contain object-center transition-all duration-500 ${
                   secondaryImageUrl
-                    ? "group-hover:scale-105 group-hover:opacity-0"
+                    ? "group-hover:scale-[1.025] group-hover:opacity-0"
                     : "group-hover:scale-105"
                 }`}
               />
@@ -108,8 +108,8 @@ export function ProductCard({
                   alt={`${name} alternate view`}
                   fill
                   loading="lazy"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  className="object-cover object-center opacity-0 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  sizes="(max-width: 639px) 94vw, (max-width: 1023px) 45vw, (max-width: 1500px) 30vw, 480px"
+                  className="object-contain object-center opacity-0 transition-all duration-500 group-hover:scale-105 group-hover:opacity-100"
                 />
               )}
             </>

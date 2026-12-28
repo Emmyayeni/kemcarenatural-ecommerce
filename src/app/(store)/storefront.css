@@ -1,0 +1,146 @@
+.kem-store { background:#faf9f3; --display:var(--font-playfair,Georgia),Georgia,serif; }
+.kem-store :is(a,button,summary,input,select,textarea):focus-visible,.kem-menu :focus-visible {
+  outline:3px solid #91ae62;
+  outline-offset:3px;
+}
+.kem-store button:not(:disabled),.kem-menu button { cursor:pointer; }
+.kem-store main { scroll-margin-top:76px; }
+.kem-store main:focus { outline:none; }
+.kem-skip {
+  position:fixed;
+  top:12px;
+  left:12px;
+  z-index:120;
+  padding:12px 20px;
+  background:white;
+  color:#193b29;
+  transform:translateY(-160%);
+}
+.kem-skip:focus { transform:none; }
+.kem-menu,.kem-search {
+  position:fixed;
+  inset:0;
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  max-height:none;
+  background:transparent;
+  border:0;
+  padding:0;
+}
+.kem-menu[open] { display:flex; }
+.kem-menu::backdrop,.kem-search::backdrop { background:transparent; }
+body:has(:is(.kem-menu,.kem-search)[open]) { overflow:hidden; }
+.kem-search > div { overflow-y:auto; padding-bottom:32px; }
+.kem-search > div > div { flex-shrink:0; max-width:min(100%,36rem); }
+.kem-store main h1:where(:not(.kem-home *, .kem-shop *)) {
+  font:400 clamp(38px,4.8vw,78px)/1.12 var(--display);
+  letter-spacing:-.05em;
+  color:#193b29;
+  text-wrap:balance;
+}
+.kem-store main h1:where(:not(.kem-home *, .kem-shop *)) :is(em,span) { color:#647947; }
+.kem-store main h2:where(:not(.kem-home *, .kem-shop *)),
+.kem-care h3 { font:500 clamp(24px,2.3vw,38px)/1.22 var(--display); color:#183b29; }
+.kem-store main .kem-product .kem-buy h1 {
+  font-size:clamp(32px,3.15vw,58px);
+  text-wrap:pretty;
+}
+.kem-product nav[aria-label=Breadcrumb] span:last-child { max-width:46vw; }
+.kem-buy { padding:clamp(0px,2vw,40px) 0; }
+.kem-product #reviews { scroll-margin-top:96px; }
+.kem-store main h1:where(:not(.kem-home *, .kem-shop *)) + p,
+.kem-store main .max-w-4xl p,.kem-care p { font-size:1rem; line-height:1.75; }
+.kem-store main .max-w-4xl { max-width:830px; padding-block:clamp(48px,6vw,108px); }
+.kem-store main .max-w-4xl section { padding-top:24px; border-top:1px solid #193b2926; }
+.kem-about {
+  padding:4vw 0;
+  background:linear-gradient(90deg,#0b261dd9,#122b2499),url('/images/hero/forest-canopy.jpg') center/cover;
+}
+.kem-store main .kem-about h1,.kem-store main .kem-about p { color:#faf9f3; }
+.kem-store main .kem-about h1 span { color:#d4e9ac; }
+.kem-store .kem-about p { font-size:clamp(16px,1.3vw,21px); line-height:1.7; }
+.kem-journal > div > div:first-child { max-width:840px; }
+.kem-journal a[href*="category="] { padding-block:10px; }
+.kem-care > div:first-child {
+  padding:clamp(24px,3.4vw,54px);
+  background:linear-gradient(105deg,#112f21f5,#133322d9),url('/images/hero/forest-canopy.jpg') center/cover;
+}
+.kem-care > div:first-child :is(h3,p,div,a,svg) { color:#faf9f3; }
+.kem-care a { overflow-wrap:anywhere; }
+.kem-care a:hover { text-decoration:underline; }
+.kem-store form :is(input:not([type=checkbox],[type=radio]),select) { min-height:44px; }
+.kem-faq {
+  max-width:1380px;
+  width:88%;
+  margin:auto;
+  padding-block:clamp(56px,8vw,134px);
+  display:grid;
+  grid-template-columns: .9fr 1.3fr;
+  gap:8%;
+}
+.kem-eyebrow { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:#52643d; }
+.kem-faq h1 { margin:16px 0 28px; }
+.kem-faq details { border-top:1px solid #173d2a38; }
+.kem-faq details:last-of-type { border-bottom:1px solid #173d2a38; margin-bottom:28px; }
+.kem-faq summary {
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  list-style:none;
+  padding:22px 0;
+  gap:24px;
+  font-size:clamp(16px,1.35vw,21px);
+  font-weight:500;
+  color:#193b29;
+}
+.kem-faq summary::-webkit-details-marker { display:none; }
+.kem-faq summary::after { content:"+"; font-weight:300; font-size:26px; }
+.kem-faq details[open] summary::after { content:"−"; }
+.kem-faq details p { line-height:1.75; padding:0 5% 26px 0; color:#495848; }
+.kem-inline { display:inline-block; font-size:14px; color:#193b29; border-bottom:1px solid; padding-bottom:5px; }
+.kem-button { display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:16px 26px; border-radius:40px; color:white; background:#173d2a; font-weight:550; font-size:14px; }
+.kem-button:hover { background:#405934; }
+.kem-store footer { background:#102f20; border:0; }
+.kem-store footer :is(h3,span,p,ul,a,svg) { color:#f8f6e9; }
+.kem-store footer :is(p,ul) { font-size:14px; }
+.kem-store footer h3 { letter-spacing:.12em; text-transform:uppercase; font-size:11px; color:#c9d9ae; margin-bottom:20px; }
+.kem-store footer li a { display:inline-block; padding-block:3px; }
+.kem-store footer a:hover { color:#dae9bf; text-decoration:underline; }
+.kem-store footer span.rounded { background:#fffdf1; color:#143020; }
+.kem-store footer [class*="border-"] { border-color:#ffffff38; }
+@media(max-width:760px) {
+  .kem-faq { grid-template-columns:1fr; gap:38px; }
+  .kem-store input,.kem-store textarea,.kem-store select { font-size:16px; }
+  .kem-store .kem-buy { padding-top:0; }
+  .kem-store header > div { padding-inline:12px; }
+  .kem-store header > div > a { gap:6px; }
+  .kem-store header > div > a img { width:38px; }
+  .kem-store header > div > a span:first-child { font-size:21px; }
+  .kem-store header > div > div:last-child { gap:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .kem-store *, .kem-menu * { transition-duration:0s !important; animation-duration:0s !important; }
+}
+
+/* Flexible children must fit their grid tracks, even with long names and addresses. */
+.kem-store :is(main,footer) :is(.grid,.flex) > :not(.shrink-0) { min-width:0; }
+.kem-store :is(main,footer) :is(h1,h2,h3,p,a,label) { overflow-wrap:anywhere; }
+.kem-store main :is(input,select,textarea) { max-width:100%; min-width:0; }
+.kem-store main article :is(img,iframe,video) { max-width:100%; }
+.kem-store main article table { display:block; overflow-x:auto; }
+.kem-store main article pre { overflow-x:auto; }
+.kem-store main article :is(p,li) { overflow-wrap:anywhere; }
+@media(max-width:639px) {
+  .kem-store .kem-care a { font-size:13px; }
+  .kem-store .kem-care > div:first-child { padding:20px; }
+  .kem-store main h1:where(:not(.kem-home *, .kem-shop *)) { font-size:clamp(30px,9vw,42px); }
+  .kem-store main > .max-w-4xl { padding-block:36px; }
+  .kem-store main form input[type="email"] { min-width:0; }
+  .kem-store footer > div { padding-block:36px; }
+  .kem-store footer h3 { font-size:10px; letter-spacing:.08em; }
+  .kem-store footer li a { font-size:13px; }
+  .kem-store .kem-product nav[aria-label="Breadcrumb"] span:last-child { display:none; }
+  .kem-store .kem-product nav[aria-label="Breadcrumb"] svg:last-of-type { display:none; }
+}

@@ -8,7 +8,7 @@ import { Clock, BookOpen, ArrowRight } from "lucide-react";
 export const instant = false;
 
 export const metadata = {
-  title: "The Kemcare Journal",
+  title: "Field notes",
   description:
     "Essays on botanical wellness, Nigerian herbal traditions, and intentional daily rituals.",
 };
@@ -55,7 +55,7 @@ export default async function JournalPage({
   const rest = filteredArticles.slice(1);
 
   return (
-    <div className="bg-ivory min-h-screen">
+    <div className="kem-journal bg-ivory min-h-screen">
       <div className="mx-auto max-w-[1380px] px-4 py-10 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
         {/* Journal Magazine Header */}
         <FadeIn className="max-w-2xl space-y-4">
@@ -66,14 +66,13 @@ export default async function JournalPage({
             <span className="h-[1px] w-10 bg-gold/40" />
           </div>
           <h1 className="text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl lg:text-6xl font-heading leading-[1.06]">
-            Essays on Botanical{" "}
+            The Kemcare{" "}
             <span className="font-serif italic font-normal text-forest">
-              Wellness.
+              Journal
             </span>
           </h1>
           <p className="text-base text-muted-grey leading-relaxed">
-            Thoughtful reflections, botanical monographs, and traditional
-            Nigerian wellness wisdom for intentional everyday living.
+            Meet the plants behind the products and explore everyday ways to use them.
           </p>
         </FadeIn>
 
@@ -88,7 +87,7 @@ export default async function JournalPage({
                   : "bg-white text-charcoal border border-light-border hover:bg-sage/60"
               }`}
             >
-              All Essays
+              All stories
             </Link>
             {categoriesList.map((cat) => (
               <Link
@@ -113,7 +112,7 @@ export default async function JournalPage({
               <div className="grid grid-cols-1 lg:grid-cols-12">
                 <Link
                   href={`/journal/${featured.slug}`}
-                  className="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[420px] relative overflow-hidden bg-sage/30"
+                  aria-label={featured.title} className="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[420px] relative overflow-hidden bg-sage/30"
                 >
                   {featured.featuredImage && (
                     <Image

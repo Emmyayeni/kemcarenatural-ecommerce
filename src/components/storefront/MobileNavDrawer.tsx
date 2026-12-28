@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,6 +18,21 @@ interface MobileNavDrawerProps {
 export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const { totalItems } = useCart();
+
+  const panel = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = panel.current;
+    dialog?.showModal();
+    const wide = window.matchMedia("(min-width: 768px)");
+    const close = () => setIsOpen(false);
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      dialog?.close();
+    };
+  }, [isOpen]);
 
   const accountHref = user
     ? user.role === "ADMIN"
@@ -40,7 +55,7 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
       {isOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-[100] flex md:hidden">
+          <dialog ref={panel} aria-label="Mobile navigation" onCancel={() => setIsOpen(false)} className="kem-menu" data-lenis-prevent>
             <div
               className="fixed inset-0 bg-charcoal/45 backdrop-blur-xs transition-opacity"
               onClick={() => setIsOpen(false)}
@@ -56,7 +71,7 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
               >
                 <div className="relative h-8 w-8 overflow-hidden rounded-full border border-forest/20 bg-white shadow-2xs">
                   <Image
-                    src="/images/logo-badge-christmas.jpg"
+                    src="/images/logo-badge.jpg"
                     alt="Kemcare Natural"
                     width={32}
                     height={32}
@@ -87,8 +102,8 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
                 <input
                   type="text"
                   name="search"
-                  placeholder="Search herbs, oils..."
-                  className="w-full rounded-full border border-light-border bg-white pl-9 pr-4 py-2 text-xs text-charcoal placeholder:text-muted-grey focus:outline-none focus:ring-2 focus:ring-forest"
+                  aria-label="Search products" placeholder="Search products"
+                  className="w-full rounded-full border border-light-border bg-white pl-9 pr-4 py-2 text-base text-charcoal placeholder:text-muted-grey focus:outline-none focus:ring-2 focus:ring-forest"
                 />
                 <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-grey" />
               </form>
@@ -101,9 +116,10 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
                   { label: "Herbal Extracts & Powders", href: "/shop?category=herbal-extracts" },
                   { label: "Pure Botanical Oils", href: "/shop?category=botanical-oils" },
                   { label: "Body Butters & Balms", href: "/shop?category=body-balms" },
-                  { label: "Blog", href: "/journal" },
+                  { label: "Journal", href: "/journal" },
                   { label: "About", href: "/about" },
                   { label: "Contact", href: "/contact" },
+                  { label: "FAQs", href: "/faq" },
                 ].map((item) => (
                   <Link
                     key={item.href}
@@ -170,7 +186,7 @@ export function MobileNavDrawer({ user }: MobileNavDrawerProps) {
               </div>
             </div>
           </div>
-        </div>,
+        </dialog>,
           document.body
         )}
     </>

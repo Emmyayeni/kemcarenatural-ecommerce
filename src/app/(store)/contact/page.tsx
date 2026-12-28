@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,10 @@ export default function ContactPage() {
           Customer Care & Enquiries
         </span>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-charcoal sm:text-4xl font-heading">
-          Get in Touch
+          Get in touch
         </h1>
         <p className="mt-2 text-sm text-charcoal/70">
-          Have a question about our botanical preparations, your order, or
-          incorporating our products into your wellness regimen? We&apos;re here
-          to assist.
+          Ask about a product, an order or a wholesale partnership.
         </p>
       </div>
 
@@ -55,7 +54,7 @@ export default function ContactPage() {
         <div className="lg:col-span-7">
           <div className="rounded-2xl border border-black/10 bg-white p-6 sm:p-8 shadow-xs">
             {submitted ? (
-              <div className="py-12 text-center">
+              <div role="status" className="py-12 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-forest mb-3" />
                 <h3 className="text-xl font-bold text-charcoal font-heading">
                   Message Delivered
@@ -68,31 +67,31 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase text-charcoal/70">
+                    <label htmlFor="care-name" className="text-xs font-semibold uppercase text-charcoal/70">
                       Your Name
                     </label>
                     <Input
                       required
-                      value={name}
+                      id="care-name" autoComplete="name" value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Amaka Adeleke"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase text-charcoal/70">
+                    <label htmlFor="care-email" className="text-xs font-semibold uppercase text-charcoal/70">
                       Email Address
                     </label>
                     <Input
                       required
                       type="email"
-                      value={email}
+                      id="care-email" autoComplete="email" value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                     />
@@ -100,25 +99,25 @@ export default function ContactPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  <label htmlFor="care-subject" className="text-xs font-semibold uppercase text-charcoal/70">
                     Subject
                   </label>
                   <Input
                     required
-                    value={subject}
+                    id="care-subject" value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Product enquiry or order question"
+                    placeholder="How can we help?"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase text-charcoal/70">
+                  <label htmlFor="care-message" className="text-xs font-semibold uppercase text-charcoal/70">
                     Message
                   </label>
                   <textarea
                     required
                     rows={5}
-                    value={message}
+                    id="care-message" value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us how we can help..."
                     className="flex w-full rounded-lg border border-black/15 bg-white p-3.5 text-sm text-charcoal placeholder:text-charcoal/45 focus:outline-none focus:ring-2 focus:ring-forest"
@@ -135,10 +134,10 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Information Cards */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="kem-care lg:col-span-5 space-y-6">
           <div className="rounded-2xl border border-black/8 bg-sage/40 p-6 space-y-4">
             <h3 className="text-lg font-bold text-deep-green font-heading">
-              Kemcare Care Team
+              Talk to our team
             </h3>
             <p className="text-xs text-charcoal/70 leading-relaxed">
               We respond promptly to all product, order, and wholesale
@@ -182,6 +181,7 @@ export default function ContactPage() {
               Saturday: 10:00 AM – 2:00 PM WAT
             </p>
           </div>
+          <Link href="/faq" className="kem-inline">Browse frequently asked questions →</Link>
         </div>
       </div>
     </div>

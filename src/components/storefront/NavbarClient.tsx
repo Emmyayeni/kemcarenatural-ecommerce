@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -43,7 +43,7 @@ export function NavbarLinks() {
   };
 
   return (
-    <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-charcoal/80">
+    <nav className="hidden md:flex items-center gap-6 lg:gap-10 text-[14px] font-medium text-charcoal/80">
       <Link
         href="/"
         className={`relative py-1 transition-colors hover:text-forest ${
@@ -59,11 +59,16 @@ export function NavbarLinks() {
       {/* Shop Dropdown */}
       <div
         className="relative"
+        onFocus={() => setShopOpen(true)}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShopOpen(false); }}
+        onKeyDown={(event) => { if (event.key === "Escape") setShopOpen(false); }}
         onMouseEnter={() => setShopOpen(true)}
         onMouseLeave={() => setShopOpen(false)}
       >
         <Link
           href="/shop"
+          onClick={() => setShopOpen(false)}
+          aria-expanded={shopOpen}
           className={`relative flex items-center gap-1 py-1 transition-colors hover:text-forest ${
             isActive("/shop") || isActive("/product")
               ? "text-forest font-semibold"
@@ -121,7 +126,7 @@ export function NavbarLinks() {
           isActive("/journal") ? "text-forest font-semibold" : ""
         }`}
       >
-        Blog
+        Journal
         {isActive("/journal") && (
           <span className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-forest rounded-full" />
         )}
@@ -143,6 +148,7 @@ export function NavbarLinks() {
 }
 
 export function NavbarSearchButton() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResultItem[]>([]);
@@ -151,11 +157,10 @@ export function NavbarSearchButton() {
 
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const panel = dialog.current;
+    panel?.showModal();
+    panel?.querySelector("input")?.focus();
+    return () => panel?.close();
   }, [open]);
 
   useEffect(() => {
@@ -220,7 +225,7 @@ export function NavbarSearchButton() {
         <Search className="h-[18px] w-[18px] stroke-[1.75]" />
       </button>
 
-      <AnimatePresence>
+      <dialog ref={dialog} className="kem-search" aria-label="Search products" data-lenis-prevent onCancel={closeAndReset}>
         {open && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -248,11 +253,11 @@ export function NavbarSearchButton() {
                 )}
                 <input
                   type="text"
-                  autoFocus
+                  aria-label="Search products"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search herbal teas, moringa, neem oil, shea butter..."
-                  className="flex-1 bg-transparent py-1.5 text-sm text-charcoal placeholder:text-muted-grey focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-charcoal placeholder:text-muted-grey focus:outline-none"
                 />
                 {query && (
                   <button
@@ -366,7 +371,7 @@ export function NavbarSearchButton() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </dialog>
     </>
   );
 }
