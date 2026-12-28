@@ -35,6 +35,8 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 export function NatureUnfoldsExperience() {
   const track = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [enableMotion, setEnableMotion] = useState(false);
   const [index, setIndex] = useState(0);
   const isProduct = index === scenes.length - 1;
   const scene = scenes[Math.min(index, 2)];
@@ -45,6 +47,11 @@ export function NatureUnfoldsExperience() {
     const hero = root.firstElementChild as HTMLElement;
     const clip = video.current!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const surface = canvas.current!;
+    const useFrames = window.matchMedia("(any-pointer: coarse), (max-width: 860px)").matches;
+    const context = useFrames ? surface.getContext("2d") : null;
+    const sheets: HTMLImageElement[] = [];
+    let painted = -1;
     let frame = 0;
     let target = 0;
 
@@ -53,25 +60,51 @@ export function NatureUnfoldsExperience() {
       if (clip.readyState < 1 || clip.seeking || Math.abs(clip.currentTime - target) < 1 / 64) return;
       clip.currentTime = target;
     };
+    // Six 4×4 sheets hold the original 96 frames in playback order.
+    // Keep the last frame visible while the requested sheet is loading.
+    const paint = (position: number) => {
+      if (!context || painted === position) return;
+      const sheet = sheets[Math.floor(position / 16)];
+      if (!sheet?.complete || !sheet.naturalWidth) return;
+      const size = sheet.naturalWidth / 4;
+      const x = (position % 4) * size;
+      const y = Math.floor((position % 16) / 4) * size;
+      context.drawImage(sheet, x, y, size, size, 0, 0, surface.width, surface.height);
+      painted = position;
+    };
+
     const update = () => {
       frame = 0;
       const distance = root.offsetHeight - hero.offsetHeight;
       const start = parseFloat(getComputedStyle(hero).top) || 0;
       const offset = start - root.getBoundingClientRect().top;
-      const progress = motion.matches
+      const manual = motion.matches && !enableMotion;
+      const progress = manual
         ? stops[Number(hero.dataset.scene)]
         : clamp(offset / Math.max(distance * .94, 1));
       const time = clamp((progress - .045) / .765) * (3 - 1 / 32);
       target = Math.round(time * 32) / 32;
-      seek();
+      if (context) paint(Math.round(time * 32));
+      else seek();
       root.style.setProperty("--progress", String(progress));
-      root.style.setProperty("--film", String(clamp(progress / .045)));
+      root.style.setProperty("--film", String(context && painted < 0 ? 0 : clamp(progress / .045)));
       root.style.setProperty("--pack", String(clamp((progress - .79) / .1)));
-      if (!motion.matches) setIndex(progress >= .84 ? 3 : Math.floor(time));
+      if (!manual) setIndex(progress >= .84 ? 3 : Math.floor(time));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    if (context) {
+      for (let i = 0; i < 6; i++) {
+        const sheet = new window.Image();
+        sheet.decoding = "async";
+        sheet.onload = schedule;
+        sheet.src = "/images/hero/rewind-" + i + ".webp";
+        sheets.push(sheet);
+      }
+    } else {
+      clip.src = "/images/hero/rewind.mp4";
+    }
     const observer = new MutationObserver(schedule);
     observer.observe(hero, { attributes: true, attributeFilter: ["data-scene"] });
     schedule();
@@ -83,19 +116,20 @@ export function NatureUnfoldsExperience() {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      for (const sheet of sheets) sheet.onload = null;
       clip.removeEventListener("loadedmetadata", schedule);
       clip.removeEventListener("seeked", seek);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       motion.removeEventListener("change", schedule);
     };
-  }, []);
+  }, [enableMotion]);
 
   function move(delta: number) {
     const root = track.current!;
     const hero = root.firstElementChild as HTMLElement;
     const next = (index + delta + scenes.length) % scenes.length;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!enableMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIndex(next);
       return;
     }
@@ -103,13 +137,13 @@ export function NatureUnfoldsExperience() {
     window.scrollTo({ top: start + stops[next] * .94 * (root.offsetHeight - hero.offsetHeight), behavior: "smooth" });
   }
   return (
-    <section ref={track} className="kem-tea-track" aria-label="Kemcare tea ritual">
+    <section ref={track} className="kem-tea-track" data-enabled={enableMotion} aria-label="Kemcare tea ritual">
       <div className="kem-tea-hero" data-scene={index}>
         <div className="kem-tea-art">
           <Image src="/images/hero/tea-ritual.png" alt="A woman sipping warm herbal tea in the morning sun"
             fill quality={92} sizes="(max-width:860px) 100vw, 60vw" preload aria-hidden={index !== 0}/>
-          <video ref={video} muted playsInline preload="auto" aria-hidden="true"
-            src="/images/hero/rewind.mp4" />
+          <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
+          <canvas ref={canvas} width={352} height={352} aria-hidden="true" />
         </div>
         <div className="kem-tea-intro" inert={isProduct}>
           <div className="kem-tea-label"><Sprout size={21} strokeWidth={1.5}/> Nigerian herbal wellness</div>
@@ -143,6 +177,10 @@ export function NatureUnfoldsExperience() {
           <div><i/></div>
           <span>04</span>
         </div>
+        <button type="button" className="kem-tea-motion" aria-pressed={enableMotion}
+          onClick={() => setEnableMotion(!enableMotion)}>
+          {enableMotion ? "Pause scroll animation" : "Enable scroll animation"}
+        </button>
         <a inert={isProduct} className="kem-tea-scroll" href="#collections"><ArrowDown size={16}/> Scroll to rewind</a>
       </div>
     </section>

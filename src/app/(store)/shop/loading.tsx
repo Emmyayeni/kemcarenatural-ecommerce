@@ -1,6 +1,6 @@
 export default function ShopLoading() {
   return (
-    <div className="min-h-full bg-ivory">
+    <div className="min-h-full bg-white">
       {/* Header skeleton */}
       <section className="border-b border-light-border/70 bg-white">
         <div className="mx-auto max-w-[1380px] px-4 py-7 sm:px-6 sm:py-10 lg:px-10">

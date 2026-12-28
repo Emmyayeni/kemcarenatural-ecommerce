@@ -1,9 +1,9 @@
-.kem-shop { background:#faf9f3; color:#193b29; }
+.kem-shop { background:#fff; color:#193b29; }
 .kem-shop-cover {
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  background:linear-gradient(105deg,#f7f4e7,#e7dece);
+  background:#fff;
 }
 .kem-shop-cover > img {
   z-index:-1;
@@ -11,7 +11,8 @@
   object-position:75% 57%;
   width:61% !important;
   left:auto !important;
-  mask-image:linear-gradient(to right, transparent,black 44%);
+  mask-image:linear-gradient(to right,transparent,black 44%),linear-gradient(black 68%,transparent);
+  mask-composite:intersect;
 }
 .kem-shop-inner,.kem-shop #catalogue-top {
   margin:auto;
@@ -48,7 +49,7 @@
   box-shadow:none;
   transform:none;
 }
-.kem-shop-grid article > div:first-child { border-radius:14px; background:#edeade; }
+.kem-shop-grid article > div:first-child { border-radius:14px; background:#fff; }
 .kem-shop-grid article > div:last-child { padding:18px 1px 8px; }
 .kem-shop-grid article h3 {
   font:500 clamp(17px,1.45vw,24px)/1.28 var(--font-playfair,Georgia),serif;
@@ -63,7 +64,7 @@
 .kem-shop-grid article > div:last-child button:enabled:hover { background:#193b29; color:white; }
 @media(max-width:760px) {
   .kem-shop-inner,.kem-shop #catalogue-top { width:91%; }
-  .kem-shop-cover > img { width:56% !important; mask-image:linear-gradient(to right,transparent,black 80%); }
+  .kem-shop-cover > img { width:56% !important; mask-image:linear-gradient(to right,transparent,black 80%),linear-gradient(black 70%,transparent); }
   .kem-shop-cover h1 { font-size:clamp(34px,8.5vw,52px); max-width:66vw; }
   .kem-shop-cover p { max-width:53vw; font-size:13px; }
   .kem-shop-inner nav { margin-bottom:18px; }

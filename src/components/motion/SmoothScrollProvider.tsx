@@ -17,7 +17,8 @@ export function SmoothScrollProvider({
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion) {
+    // Touch browsers already provide native momentum and scroll events.
+    if (prefersReducedMotion || window.matchMedia("(pointer: coarse)").matches) {
       return;
     }
 
